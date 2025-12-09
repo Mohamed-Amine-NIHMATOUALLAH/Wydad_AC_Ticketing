@@ -1,0 +1,27 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.Admin.AddZoneModel
+@{
+}
+<form method="post">
+    <div>
+        <label asp-for="Input.ZoneName">Name</label>
+        <input asp-for="Input.ZoneName" />
+        <span asp-validation-for="Input.ZoneName" class="text-danger"></span>
+    </div>
+    <div>
+        <label asp-for="Input.ZoneType">ZoneType</label>
+        <select asp-for="Input.ZoneType" id="Input.ZoneType">
+            <option value="Pelouse">Pelouse</option>
+            <option value="Tribune">Tribune</option>
+            <option value="VIP">VIP</option>
+            <option value="VVIP">VVIP</option>
+        </select>
+    </div>
+    <div>
+        <label asp-for="Input.Capacity">Capacity</label>
+        <input type="number" asp-for="Input.Capacity" />
+        <span asp-validation-for="Input.Capacity"></span>
+    </div>
+    
+    <button type="submit">Add Zone</button>
+</form>

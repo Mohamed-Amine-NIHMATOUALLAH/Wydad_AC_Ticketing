@@ -1,0 +1,300 @@
+﻿@page
+@using Wydad_AC_Ticketing.Models
+@model Wydad_AC_Ticketing.Pages.User.ReservationModel
+@{
+    ViewData["Title"] = $"{Model.Match?.TeamHome?.ShortName} vs {Model.Match?.TeamVisitor?.ShortName} - Réservation";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="~/css/match-detail.css" asp-append-version="true">
+}
+
+<main class="match-detail-container">
+    <div class="max-width">
+        <div class="back-navigation">
+            <a href="/User/UserListeMatch"><i class="fas fa-arrow-left"></i> Retour aux matchs</a>
+        </div>
+
+        <h1 class="page-title">@Model.Match.TeamHome.ShortName vs @Model.Match.TeamVisitor.ShortName - Réservation</h1>
+
+        <form method="post" id="reservationForm">
+            <input type="hidden" asp-for="MatchId" value="@Model.Match?.Id" />
+            <input type="hidden" asp-for="UserId" value="@Model.CurrentUser?.Id" />
+
+            <div class="detail-grid">
+                <div class="detail-main">
+                    <div class="card">
+                        <h2 class="card-title">Sélectionnez vos zones</h2>
+
+                        <div class="stadium-visual">
+                            <p class="stadium-label">
+                                <i class="fas fa-building"></i> @Model.Match?.MatchLocation
+                            </p>
+
+                            <!-- 🆕 BARRE DE CAPACITÉ CORRIGÉE -->
+                            <div class="capacity-bar">
+                                <div class="capacity-fill @(Model.OccupancyPercent > 70 ? "low" : Model.OccupancyPercent > 40 ? "medium" : "")" 
+                                     style="width: @((100 - Model.OccupancyPercent).ToString("F0"))%">
+                                    @((100 - Model.OccupancyPercent).ToString("F0"))% Disponible
+                                </div>
+                            </div>
+
+                            <!-- 🆕 AFFICHAGE DES STATISTIQUES -->
+                            <div style="text-align: center; margin-top: 10px; font-size: 0.9rem; color: #666;">
+                                <strong>@Model.TotalAvailable</strong> places disponibles sur <strong>@Model.TotalCapacity</strong>
+                            </div>
+                        </div>
+
+                        <div class="zones-list">
+                            <h3 class="zones-title"><i class="fas fa-th-large"></i> Zones disponibles</h3>
+
+                            @if (Model.AvailableZones != null && Model.AvailableZones.Any())
+                            {
+                                @foreach (var zone in Model.AvailableZones)
+                                {
+                                    var zoneId = zone.ZoneStadeId;
+                                    var capacity = zone.ZoneStade?.Capacity ?? 0;
+                                    var remaining = Model.RemainingCapacityByZone.GetValueOrDefault(zoneId, capacity);
+                                    
+                                    <div class="zone-item" data-zone-id="@zone.Id" data-price="@zone.Price" data-max="@remaining">
+                                        <div class="zone-header">
+                                            <p class="zone-name">@zone.ZoneStade?.Name</p>
+                                            <div class="zone-price">@zone.Price DH</div>
+                                        </div>
+
+                                        <div class="zone-details">
+                                            <span class="zone-capacity">
+                                                <i class="fas fa-chair"></i> @zone.ZoneStade?.type
+                                            </span>
+                                            <span class="zone-price-label">
+                                                <!-- 🆕 AFFICHAGE DES PLACES RESTANTES -->
+                                                <i class="fas fa-users"></i> @remaining / @capacity places disponibles
+                                            </span>
+                                        </div>
+
+                                        <!-- 🆕 AVERTISSEMENT SI PEU DE PLACES -->
+                                        @if (remaining <= 5 && remaining > 0)
+                                        {
+                                            <div style="background: #fff3cd; padding: 8px; border-radius: 4px; margin: 10px 0; font-size: 0.85rem;">
+                                                <i class="fas fa-exclamation-triangle" style="color: #856404;"></i>
+                                                <strong>Plus que @remaining place@(remaining > 1 ? "s" : "") !</strong>
+                                            </div>
+                                        }
+
+                                        @if (remaining > 0)
+                                        {
+                                            <div class="quantity-controls">
+                                                <span class="quantity-label">Nombre de tickets:</span>
+                                                <div class="quantity-selector">
+                                                    <button type="button" class="quantity-btn btn-minus" data-zone-id="@zone.Id">−</button>
+                                                    <span class="quantity-display" id="qty-@zone.Id">0</span>
+                                                    <input type="hidden" name="ZoneQuantities[@zone.Id]" id="input-@zone.Id" value="0" />
+                                                    <button type="button" class="quantity-btn btn-plus" data-zone-id="@zone.Id">+</button>
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <!-- 🆕 ZONE COMPLÈTE -->
+                                            <div style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 4px; text-align: center; font-weight: 600;">
+                                                <i class="fas fa-times-circle"></i> Complet
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-sidebar">
+                    <div class="card sticky">
+                        <h4 class="card-title">Résumé de la réservation</h4>
+
+                        <div class="reservation-info">
+                            <div class="info-row">
+                                <span class="label">Match</span>
+                                <span class="value"><strong>@Model.Match?.TeamHome?.ShortName vs @Model.Match?.TeamVisitor?.ShortName</strong></span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Date</span>
+                                <span class="value"><strong>@Model.Match?.MatchDateTime.ToString("dd/MM/yyyy")</strong></span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Heure</span>
+                                <span class="value"><strong>@Model.Match?.MatchDateTime.ToString("HH:mm")</strong></span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Compétition</span>
+                                <span class="value"><strong>@Model.Match?.Competition.name</strong></span>
+                            </div>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <div id="selectedZonesContainer" style="display: none;">
+                            <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 15px;">
+                                <i class="fas fa-check-circle" style="color: #28a745;"></i> Zones sélectionnées
+                            </h3>
+                            <div id="selectedZonesList"></div>
+                        </div>
+
+                        <div class="price-box">
+                            <div class="price-row">
+                                <span class="price-label">Total tickets</span>
+                                <span class="price-value" id="totalTickets">0</span>
+                            </div>
+                            <div class="price-row total">
+                                <span class="price-label">Total à payer</span>
+                                <span class="price-value" id="totalPrice">0 DH</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-payment" id="submitBtn" disabled>
+                            <i class="fas fa-shopping-cart"></i> Voir la facture
+                        </button>
+
+                        <p class="security-badge"><i class="fas fa-shield-alt"></i> Paiement sécurisé</p>
+
+                        <div id="noSelectionMessage">
+                            <p class="no-selection-text">
+                                <i class="fas fa-hand-pointer" style="font-size: 2rem; color: #ddd; display: block; margin-bottom: 10px;"></i>
+                                Sélectionnez au moins une zone
+                            </p>
+                        </div>
+
+                        @if (Model.CurrentUser != null)
+                        {
+                            <div class="user-info">
+                                <i class="fas fa-user-circle"></i>
+                                <strong>@Model.CurrentUser.Prenom @Model.CurrentUser.Nom</strong>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        const zonesData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            Model.AvailableZones.Select(z => new {
+                id = z.Id,
+                name = z.ZoneStade?.Name,
+                price = z.Price,
+                capacity = z.ZoneStade?.Capacity ?? 0,
+                remaining = Model.RemainingCapacityByZone.GetValueOrDefault(z.ZoneStadeId, z.ZoneStade?.Capacity ?? 0)
+            })
+        ));
+
+        let selectedZones = {};
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeQuantityControls();
+        });
+
+        function initializeQuantityControls() {
+            document.querySelectorAll('.btn-plus').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const zoneId = e.target.dataset.zoneId;
+                    updateQuantity(zoneId, 1);
+                });
+            });
+
+            document.querySelectorAll('.btn-minus').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const zoneId = e.target.dataset.zoneId;
+                    updateQuantity(zoneId, -1);
+                });
+            });
+        }
+
+        function updateQuantity(zoneId, change) {
+            const display = document.getElementById(`qty-${zoneId}`);
+            const input = document.getElementById(`input-${zoneId}`);
+            
+            if (!display || !input) return;
+            
+            const zoneInfo = zonesData.find(z => z.id == zoneId);
+            if (!zoneInfo) return;
+
+            // 🆕 LIMITE BASÉE SUR LA CAPACITÉ RESTANTE
+            const maxAllowed = zoneInfo.remaining;
+            
+            let currentQty = parseInt(display.textContent) || 0;
+            let newQty = Math.max(0, Math.min(maxAllowed, currentQty + change));
+
+            // 🆕 AVERTISSEMENT SI LIMITE ATTEINTE
+            if (change > 0 && newQty === maxAllowed && maxAllowed < 10) {
+                console.log(`Limite atteinte: ${maxAllowed} places disponibles`);
+            }
+
+            display.textContent = newQty;
+            input.value = newQty;
+
+            const zoneItem = document.querySelector(`.zone-item[data-zone-id="${zoneId}"]`);
+            
+            if (newQty > 0) {
+                if (zoneItem) zoneItem.classList.add('active');
+                
+                selectedZones[zoneId] = {
+                    name: zoneInfo.name,
+                    price: zoneInfo.price,
+                    quantity: newQty
+                };
+            } else {
+                if (zoneItem) zoneItem.classList.remove('active');
+                delete selectedZones[zoneId];
+            }
+
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const hasSelection = Object.keys(selectedZones).length > 0;
+            
+            document.getElementById('selectedZonesContainer').style.display = hasSelection ? 'block' : 'none';
+            document.getElementById('noSelectionMessage').style.display = hasSelection ? 'none' : 'block';
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = !hasSelection;
+
+            if (!hasSelection) {
+                document.getElementById('selectedZonesList').innerHTML = "";
+                document.getElementById('totalTickets').textContent = 0;
+                document.getElementById('totalPrice').textContent = "0 DH";
+                return;
+            }
+
+            const listHtml = Object.entries(selectedZones).map(([id, info]) => `
+                <div class="selected-zone-item">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-weight: 600;">${info.name}</span>
+                        <span style="color: #e60026; font-weight: 700;">${info.price * info.quantity} DH</span>
+                    </div>
+                    <div style="font-size: 0.85rem; color: #666; margin-top: 5px;">
+                        ${info.quantity} ticket${info.quantity > 1 ? 's' : ''} × ${info.price} DH
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('selectedZonesList').innerHTML = listHtml;
+
+            let totalTickets = 0;
+            let totalPrice = 0;
+
+            Object.values(selectedZones).forEach(zone => {
+                totalTickets += zone.quantity;
+                totalPrice += zone.price * zone.quantity;
+            });
+
+            document.getElementById('totalTickets').textContent = totalTickets;
+            document.getElementById('totalPrice').textContent = `${totalPrice} DH`;
+        }
+    </script>
+}

@@ -1,0 +1,44 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true">
+}
+<main class="auth-page auth-page bg-overlay">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header gradient-primary">
+                <img src="~/images/logoss.png" alt="Wydad Athletic Club" class="auth-logo">
+                <h1>Connexion</h1>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <p class="error-message">@Model.ErrorMessage</p>
+            }
+            <form class="auth-form" method="post">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="Input.email" placeholder="votre@email.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Mot de passe</label>
+                    <input type="password" id="password" name="Input.Password" placeholder="••••••••" required>
+                </div>
+
+                <div class="form-remember">
+                    <input type="checkbox" id="remember" name="remember">
+                    <label for="remember">Se souvenir de moi</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-large">Se connecter</button>
+            </form>
+            <div class="auth-footer">
+                <p>Pas encore de compte ? <a href="signup.html">S’inscrire</a></p>
+            </div>
+        </div>
+    </div>
+</main>

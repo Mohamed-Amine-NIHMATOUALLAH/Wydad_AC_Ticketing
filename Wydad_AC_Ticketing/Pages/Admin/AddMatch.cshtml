@@ -1,0 +1,220 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.Admin.AddMatchModel
+@{
+    ViewData["Title"] = "Add Match";
+}
+
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h2 class="mb-0">Add New Match</h2>
+        </div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                <!-- Competition -->
+                <div class="mb-3">
+                    <label asp-for="Input.CompetitionId" class="form-label">Competition *</label>
+                    <select asp-for="Input.CompetitionId" class="form-select" required>
+                        <option value="">-- Select Competition --</option>
+                        @foreach (var competition in Model.Competitions)
+                        {
+                            <option value="@competition.id">
+                                @competition.name
+                            </option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.CompetitionId" class="text-danger"></span>
+                </div>
+
+                <!-- Match Location -->
+                <div class="mb-3">
+                    <label asp-for="Input.MatchLocation" class="form-label">Match Location *</label>
+                    <select asp-for="Input.MatchLocation" class="form-select" required>
+                        <option value="">-- Select Stadium --</option>
+                        <option value="Stade Mohammed V">🏟️ Stade Mohammed V</option>
+                        <option value="Stade Larbi Zaouli">🏟️ Stade Larbi Zaouli</option>
+                    </select>
+                    <span asp-validation-for="Input.MatchLocation" class="text-danger"></span>
+                </div>
+
+                <!-- Home Team with Search -->
+                <div class="mb-3">
+                    <label asp-for="Input.TeamHomeId" class="form-label">Home Team *</label>
+                    <div class="input-group mb-2">
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" id="homeTeamSearch" class="form-control" placeholder="Search home team by name or country...">
+                    </div>
+                    <select asp-for="Input.TeamHomeId" id="homeTeamSelect" class="form-select" size="6" required>
+                        <option value="">-- Select Home Team --</option>
+                        @foreach (var team in Model.Teams)
+                        {
+                            <option value="@team.Id"
+                                    data-shortname="@team.ShortName?.ToLower()"
+                                    data-fullname="@team.Name?.ToLower()"
+                                    data-country="@team.Country?.ToLower()">
+                                @team.ShortName - @team.Name (@team.Country)
+                            </option>
+                        }
+                    </select>
+                    <small class="form-text text-muted">Type to filter teams</small>
+                    <span asp-validation-for="Input.TeamHomeId" class="text-danger"></span>
+                </div>
+
+                <!-- Away Team with Search -->
+                <div class="mb-3">
+                    <label asp-for="Input.TeamVisitorId" class="form-label">Away Team *</label>
+                    <div class="input-group mb-2">
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" id="awayTeamSearch" class="form-control" placeholder="Search away team by name or country...">
+                    </div>
+                    <select asp-for="Input.TeamVisitorId" id="awayTeamSelect" class="form-select" size="6" required>
+                        <option value="">-- Select Away Team --</option>
+                        @foreach (var team in Model.Teams)
+                        {
+                            <option value="@team.Id"
+                                    data-shortname="@team.ShortName?.ToLower()"
+                                    data-fullname="@team.Name?.ToLower()"
+                                    data-country="@team.Country?.ToLower()">
+                                @team.ShortName - @team.Name (@team.Country)
+                            </option>
+                        }
+                    </select>
+                    <small class="form-text text-muted">Type to filter teams</small>
+                    <span asp-validation-for="Input.TeamVisitorId" class="text-danger"></span>
+                </div>
+
+                <!-- Match Date & Time -->
+                <div class="mb-3">
+                    <label asp-for="Input.MatchDateTime" class="form-label">Match Date & Time *</label>
+                    <input asp-for="Input.MatchDateTime" type="datetime-local" class="form-control" required />
+                    <span asp-validation-for="Input.MatchDateTime" class="text-danger"></span>
+                </div>
+
+                <!-- Match Photo -->
+                <div class="mb-3">
+                    <label asp-for="LogoFile" class="form-label">Match Photo</label>
+                    <input asp-for="LogoFile" type="file" class="form-control" accept="image/*" id="matchPhotoInput" />
+                    <small class="form-text text-muted">Max file size: 5MB. Supported formats: JPG, PNG, GIF</small>
+                    <div id="photoPreview" class="mt-2"></div>
+                    <span asp-validation-for="LogoFile" class="text-danger"></span>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Add Match
+                    </button>
+                    <a asp-page="/Admin/AccueilAdmin" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // Fonction de recherche d'équipe
+        function setupTeamSearch(searchInputId, selectId) {
+            const searchInput = document.getElementById(searchInputId);
+            const select = document.getElementById(selectId);
+
+            // Recherche en temps réel
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase().trim();
+                const options = select.options;
+                let visibleCount = 0;
+
+                for (let i = 1; i < options.length; i++) {
+                    const option = options[i];
+                    const shortName = option.getAttribute('data-shortname') || '';
+                    const fullName = option.getAttribute('data-fullname') || '';
+                    const country = option.getAttribute('data-country') || '';
+
+                    // Recherche dans shortName, fullName et country
+                    if (shortName.includes(searchTerm) ||
+                        fullName.includes(searchTerm) ||
+                        country.includes(searchTerm)) {
+                        option.style.display = '';
+                        visibleCount++;
+                    } else {
+                        option.style.display = 'none';
+                    }
+                }
+
+                // Auto-select if only one result
+                if (visibleCount === 1 && searchTerm !== '') {
+                    for (let i = 1; i < options.length; i++) {
+                        if (options[i].style.display !== 'none') {
+                            select.value = options[i].value;
+                            break;
+                        }
+                    }
+                }
+            });
+
+            // Clear search on select focus
+            select.addEventListener('focus', function() {
+                if (searchInput.value) {
+                    searchInput.select();
+                }
+            });
+        }
+
+        // Initialiser la recherche pour les deux équipes
+        setupTeamSearch('homeTeamSearch', 'homeTeamSelect');
+        setupTeamSearch('awayTeamSearch', 'awayTeamSelect');
+
+        // Prévisualisation de la photo de match
+        document.getElementById('matchPhotoInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const preview = document.getElementById('photoPreview');
+
+            if (file) {
+                // Vérifier la taille du fichier
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File size exceeds 5MB');
+                    this.value = '';
+                    preview.innerHTML = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    preview.innerHTML = `
+                        <div class="mt-2">
+                            <img src="${event.target.result}"
+                                 alt="Preview"
+                                 style="max-width: 400px; max-height: 250px; border-radius: 8px;"
+                                 class="img-thumbnail">
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.innerHTML = '';
+            }
+        });
+
+        // Validation avant soumission
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const homeTeam = document.getElementById('homeTeamSelect').value;
+            const awayTeam = document.getElementById('awayTeamSelect').value;
+
+            if (homeTeam && awayTeam && homeTeam === awayTeam) {
+                e.preventDefault();
+                alert('Home team and away team must be different!');
+                return false;
+            }
+        });
+    </script>
+}

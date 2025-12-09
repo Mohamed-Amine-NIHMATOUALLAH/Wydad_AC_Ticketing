@@ -1,0 +1,241 @@
+﻿/* ===== FOOTER ===== */
+.footer {
+    background-color: #63212c;
+    color: white;
+    padding: 40px 16px 20px;
+}
+
+.footer-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+    .footer-container {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 40px;
+    }
+}
+
+.footer-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.footer-logo {
+    width: 70px;
+    height: auto;
+    margin-bottom: 16px;
+    filter: brightness(0) invert(1);
+}
+
+@media (min-width: 768px) {
+    .footer-logo {
+        width: 80px;
+    }
+}
+
+.footer-description {
+    font-size: 14px;
+    line-height: 1.6;
+    opacity: 0.9;
+}
+
+.footer-title {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 16px;
+    position: relative;
+    padding-bottom: 8px;
+}
+
+    .footer-title::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 40px;
+        height: 2px;
+        background: white;
+    }
+
+.footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+    .footer-links li {
+        margin-bottom: 8px;
+    }
+
+    .footer-links a {
+        color: rgba(255, 255, 255, 0.85);
+        text-decoration: none;
+        transition: color 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+    }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .footer-links a::before {
+            content: '›';
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+.footer-contact {
+    font-style: normal;
+    line-height: 1.8;
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+}
+
+    .footer-contact p {
+        margin: 4px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .footer-contact a {
+        color: rgba(255, 255, 255, 0.85);
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+        .footer-contact a:hover {
+            color: white;
+        }
+
+.footer-bottom {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 32px;
+    gap: 16px;
+    text-align: center;
+}
+
+@media (min-width: 768px) {
+    .footer-bottom {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        text-align: left;
+    }
+}
+
+.copyright {
+    font-size: 14px;
+    opacity: 0.8;
+    order: 2;
+}
+
+@media (min-width: 768px) {
+    .copyright {
+        order: 1;
+    }
+}
+
+.social-icons {
+    display: flex;
+    gap: 16px;
+    order: 1;
+}
+
+@media (min-width: 768px) {
+    .social-icons {
+        order: 2;
+    }
+}
+
+.social-icons a {
+    color: white;
+    font-size: 18px;
+    transition: transform 0.2s, color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    text-decoration: none;
+}
+
+    .social-icons a:hover {
+        transform: translateY(-2px);
+        color: #fff;
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+.icon-facebook::before {
+    content: "\f09a";
+    font-family: "Font Awesome 5 Brands";
+    font-weight: 400;
+}
+
+.icon-instagram::before {
+    content: "\f16d";
+    font-family: "Font Awesome 5 Brands";
+    font-weight: 400;
+}
+
+.icon-linkedin::before {
+    content: "\f0e1";
+    font-family: "Font Awesome 5 Brands";
+    font-weight: 400;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .footer {
+        padding: 32px 16px 16px;
+    }
+
+    .footer-container {
+        gap: 24px;
+    }
+}
+
+@media (max-width: 480px) {
+    .footer {
+        padding: 24px 12px 12px;
+    }
+
+    .footer-logo {
+        width: 60px;
+    }
+
+    .footer-title {
+        font-size: 16px;
+    }
+
+    .footer-description,
+    .footer-links a,
+    .footer-contact {
+        font-size: 13px;
+    }
+
+    .social-icons a {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+    }
+}

@@ -1,0 +1,348 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.AccueilModel
+@{
+    ViewData["Title"] = "Accueil";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Accueil.css" asp-append-version="true">
+}
+
+<!-- Hero Section -->
+<section class="hero">
+    <img src="https://static.onzemondial.com/8/2022/10/photo_article/802549/318652/1200-L-maroc-les-tifos-incroyable-du-derby-de-casablanca.jpg" alt="Stade Mohammed V" class="hero-bg">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <h1 class="hero-title">Soutenez le Wydad Athletic Club!</h1>
+        <p class="hero-text">Vivez l'expérience inoubliable du football marocain au Stade Mohammed V. Rejoignez les supporters rouge et blanc.</p>
+        <div class="hero-buttons">
+            <a asp-area="" asp-page="/Matchs" class="btn btn-primary">
+                <img style="width: 20px; height: 20px; margin-right: 8px;" src="~/images/ticket-icon.png" alt="">
+                Acheter Ticket
+            </a>
+            <a asp-area="" asp-page="/Abonnements" class="btn btn-accent">S'abonner Maintenant</a>
+        </div>
+    </div>
+</section>
+
+<!-- Upcoming Matches Section -->
+<section class="matches-section">
+    <div class="container">
+        <div class="section-header">
+            <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <h2>Prochains Matchs</h2>
+        </div>
+
+        <!-- Swiper Container -->
+        <div class="matches-grid swiper matchesSwiper">
+            <div class="swiper-wrapper">
+
+                <!-- Match Card 1 -->
+                <div class="swiper-slide">
+                    <div class="match-card">
+                        <div class="match-header-image">
+                            <img src="https://consonews.ma/wp-content/uploads/2022/04/raja-wac.jpg" alt="Match Banner" class="header-img">
+                            <div class="header-overlay">
+                                <div class="sold-out-stamp">SOLD OUT</div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="teams-vs">
+                                <div class="team-logo-wrapper">
+                                    <img src="~/images/Logo_Wydad_AC.png" alt="WAC" class="team-logo">
+                                    <span class="team-name">WAC</span>
+                                </div>
+                                <span class="vs-separator">VS</span>
+                                <div class="team-logo-wrapper">
+                                    <img src="https://via.placeholder.com/80/008000/FFFFFF?text=NUFC" alt="NUFC" class="team-logo">
+                                    <span class="team-name">NUFC</span>
+                                </div>
+                            </div>
+                            <p class="match-date">dimanche, 23 novembre 2025 - 20:00</p>
+                            <p class="match-stadium">STADE LARBI ZAOULI</p>
+                            <p class="price">A partir de <strong>60DH</strong></p>
+                            <button class="btn btn-card sold-out-btn" disabled>Sold Out</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Match Card 2 -->
+                <div class="swiper-slide">
+                    <div class="match-card">
+                        <div class="match-header-image">
+                            <img src="https://consonews.ma/wp-content/uploads/2022/04/raja-wac.jpg" alt="Match Banner" class="header-img">
+                            <div class="header-overlay">
+                                <div class="sold-out-stamp">SOLD OUT</div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="teams-vs">
+                                <div class="team-logo-wrapper">
+                                    <img src="~/images/Logo_Wydad_AC.png" alt="WAC" class="team-logo">
+                                    <span class="team-name">WAC</span>
+                                </div>
+                                <span class="vs-separator">VS</span>
+                                <div class="team-logo-wrapper">
+                                    <img src="https://via.placeholder.com/80/FF0000/FFFFFF?text=IRT" alt="IRT" class="team-logo">
+                                    <span class="team-name">IRT</span>
+                                </div>
+                            </div>
+                            <p class="match-date">dimanche, 02 novembre 2025 - 20:00</p>
+                            <p class="match-stadium">COMPLEXE MOHAMMED V</p>
+                            <p class="price">A partir de <strong>60DH</strong></p>
+                            <button class="btn btn-card sold-out-btn" disabled>Sold Out</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Match Card 3 -->
+                <div class="swiper-slide">
+                    <div class="match-card">
+                        <div class="match-header-image">
+                            <img src="https://consonews.ma/wp-content/uploads/2022/04/raja-wac.jpg" alt="Match Banner" class="header-img">
+                            <div class="header-overlay">
+                                <div class="sold-out-stamp">SOLD OUT</div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="teams-vs">
+                                <div class="team-logo-wrapper">
+                                    <img src="~/images/Logo_Wydad_AC.png" alt="WAC" class="team-logo">
+                                    <span class="team-name">WAC</span>
+                                </div>
+                                <span class="vs-separator">VS</span>
+                                <div class="team-logo-wrapper">
+                                    <img src="https://via.placeholder.com/80/0000FF/FFFFFF?text=RCA" alt="RCA" class="team-logo">
+                                    <span class="team-name">RCA</span>
+                                </div>
+                            </div>
+                            <p class="match-date">mercredi, 29 octobre 2025 - 20:00</p>
+                            <p class="match-stadium">COMPLEXE MOHAMMED V</p>
+                            <p class="price">A partir de <strong>60DH</strong></p>
+                            <button class="btn btn-card sold-out-btn" disabled>Sold Out</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Match Card 4 -->
+                <div class="swiper-slide">
+                    <div class="match-card">
+                        <div class="match-header-image">
+                            <img src="https://consonews.ma/wp-content/uploads/2022/04/raja-wac.jpg" alt="Match Banner" class="header-img">
+                            <div class="header-overlay">
+                                <div class="sold-out-stamp">SOLD OUT</div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="teams-vs">
+                                <div class="team-logo-wrapper">
+                                    <img src="~/images/Logo_Wydad_AC.png" alt="WAC" class="team-logo">
+                                    <span class="team-name">WAC</span>
+                                </div>
+                                <span class="vs-separator">VS</span>
+                                <div class="team-logo-wrapper">
+                                    <img src="https://via.placeholder.com/80/FFFF00/000000?text=AKFC" alt="AKFC" class="team-logo">
+                                    <span class="team-name">AKFC</span>
+                                </div>
+                            </div>
+                            <p class="match-date">vendredi, 24 octobre 2025 - 20:00</p>
+                            <p class="match-stadium">COMPLEXE MOHAMMED V</p>
+                            <p class="price">A partir de <strong>60DH</strong></p>
+                            <button class="btn btn-card sold-out-btn" disabled>Sold Out</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Navigation buttons -->
+            <div class="swiper-button-next"></div>
+            <div class="swiper-button-prev"></div>
+
+            <!-- Pagination -->
+            <div class="swiper-pagination"></div>
+        </div>
+
+        <div class="view-all">
+            <a asp-area="" asp-page="/Matchs">Voir tous les matchs →</a>
+        </div>
+    </div>
+</section>
+
+<!-- Subscription Benefits Section -->
+<section class="benefits-section">
+    <div class="container">
+        <h2 class="section-title">Avantages de l'abonnement</h2>
+        <p class="section-subtitle">Devenez membre du WAC et profitez d'avantages exclusifs tout au long de la saison</p>
+
+        <!-- Benefits Grid avec Swiper pour mobile seulement -->
+        <div class="benefits-container">
+            <div class="benefits-grid swiper benefitsSwiper">
+                <div class="swiper-wrapper">
+
+                    <!-- Benefit Card 1 -->
+                    <div class="swiper-slide">
+                        <div class="benefit-card">
+                            <div class="benefit-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                </svg>
+                            </div>
+                            <h3>19 matchs</h3>
+                            <p>Accès à tous les matchs à domicile de la saison</p>
+                        </div>
+                    </div>
+
+                    <!-- Benefit Card 2 -->
+                    <div class="swiper-slide">
+                        <div class="benefit-card">
+                            <div class="benefit-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg>
+                            </div>
+                            <h3>Accès prioritaire</h3>
+                            <p>Réservation prioritaire et garantie de place</p>
+                        </div>
+                    </div>
+
+                    <!-- Benefit Card 3 -->
+                    <div class="swiper-slide">
+                        <div class="benefit-card">
+                            <div class="benefit-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="12 6 12 12 16 14"></polyline>
+                                </svg>
+                            </div>
+                            <h3>Tarifs avantageux</h3>
+                            <p>Réductions exclusives tout au long de la saison</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Pagination (visible uniquement sur mobile) -->
+                <div class="swiper-pagination"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section gradient-primary">
+    <div class="container">
+        <h2>Prêt à soutenir le WAC?</h2>
+        <p>Ne manquez pas l'occasion de vivre les moments inoubliables avec les supporters rouge et blanc du Wydad Athletic Club</p>
+        <div class="cta-buttons">
+            <a asp-area="" asp-page="/Matchs" class="btn btn-white">Acheter des Tickets</a>
+            <a asp-area="" asp-page="/Abonnements" class="btn btn-accent">Découvrir nos Offres</a>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        // ===== SWIPER MATCHS =====
+        const matchesSwiper = new Swiper('.matchesSwiper', {
+            slidesPerView: 1,
+            spaceBetween: 20,
+
+            pagination: {
+                el: '.matchesSwiper .swiper-pagination',
+                clickable: true,
+                dynamicBullets: true,
+            },
+
+            navigation: {
+                nextEl: '.matchesSwiper .swiper-button-next',
+                prevEl: '.matchesSwiper .swiper-button-prev',
+            },
+
+            autoplay: false,
+            loop: true,
+
+            breakpoints: {
+                768: {
+                    slidesPerView: 2,
+                    spaceBetween: 24,
+                },
+                1024: {
+                    slidesPerView: 3,
+                    spaceBetween: 28,
+                },
+                1440: {
+                    slidesPerView: 4,
+                    spaceBetween: 32,
+                }
+            }
+        });
+
+        // ===== SWIPER AVANTAGES (Mobile seulement) =====
+        let benefitsSwiper = null;
+
+        function initBenefitsSwiper() {
+            const benefitsContainer = document.querySelector('.benefitsSwiper');
+
+            // Sur desktop : détruire le swiper et utiliser grid
+            if (window.innerWidth >= 768) {
+                if (benefitsSwiper) {
+                    benefitsSwiper.destroy(true, true);
+                    benefitsSwiper = null;
+                }
+                // Activer le mode grid
+                benefitsContainer.classList.add('desktop-grid');
+            }
+            // Sur mobile : initialiser le swiper
+            else if (!benefitsSwiper) {
+                benefitsContainer.classList.remove('desktop-grid');
+                benefitsSwiper = new Swiper('.benefitsSwiper', {
+                    slidesPerView: 1,
+                    spaceBetween: 24,
+
+                    pagination: {
+                        el: '.benefitsSwiper .swiper-pagination',
+                        clickable: true,
+                        dynamicBullets: true,
+                    },
+
+                    autoplay: {
+                        delay: 3000,
+                        disableOnInteraction: false,
+                        pauseOnMouseEnter: true,
+                    },
+
+                    loop: true,
+                    effect: 'slide',
+                    speed: 600,
+                });
+            }
+        }
+
+        // Initialiser au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            initBenefitsSwiper();
+
+            // Réinitialiser lors du redimensionnement
+            let resizeTimer;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function() {
+                    initBenefitsSwiper();
+                }, 250);
+            });
+        });
+    </script>
+}

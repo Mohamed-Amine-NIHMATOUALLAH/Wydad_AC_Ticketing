@@ -1,0 +1,37 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.Admin.UpdateZoneModel
+@{
+}
+
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div>
+        <label asp-for="Input.Name">Name</label>
+        <input asp-for="Input.Name" class="form-control" />
+        <span asp-validation-for="Input.Name" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label asp-for="Input.type">Zone Type</label>
+        <select asp-for="Input.type" class="form-control">
+            <option value="Pelouse">Pelouse</option>
+            <option value="Tribune">Tribune</option>
+            <option value="VIP">VIP</option>
+            <option value="VVIP">VVIP</option>
+        </select>
+        <span asp-validation-for="Input.type" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label asp-for="Input.Capacity">Capacity</label>
+        <input type="number" asp-for="Input.Capacity" class="form-control" />
+        <span asp-validation-for="Input.Capacity" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Mise à jour Zone</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

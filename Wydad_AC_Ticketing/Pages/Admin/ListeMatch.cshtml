@@ -1,0 +1,92 @@
+﻿@page
+@using Wydad_AC_Ticketing.Services
+@model Wydad_AC_Ticketing.Pages.Admin.ListeMatchModel
+@{
+    var matches = Model.Matches;
+}
+
+<h2>Liste des Matchs (@matches?.Count ?? 0)</h2>
+
+<form method="post">
+    <button type="submit" name="Input.Action" value="AddMatch">Ajouter Match</button>
+</form>
+<table>
+    <tr style="background:#f2f2f2; font-weight:bold; text-align:center;">
+        <th>Compétition</th>
+        <th>Équipe Domicile</th>
+        <th>VS</th>
+        <th>Équipe Visiteur</th>
+        <th>Date & Heure</th>
+        <th>Lieu</th>
+    </tr>
+
+    @if (matches != null && matches.Any())
+    {
+        foreach (var match in matches)
+        {
+            <tr>
+                <!-- COMPETITION -->
+                <td>
+                    @if (match.Competition.logo is byte[] compLogo && compLogo.Length > 0)
+                    {
+                        var compMime = (compLogo[0] == 0xFF && compLogo[1] == 0xD8) ? "image/jpeg" : "image/png";
+                        <img src="data:@compMime;base64,@Convert.ToBase64String(compLogo)"
+                             style="max-height:60px; max-width:90px;" />
+                    }
+                    @match.Competition.name
+                </td>
+
+                <!-- TEAM HOME -->
+                <td>
+                    @if (match.TeamHome.Logo is byte[] homeLogo && homeLogo.Length > 0)
+                    {
+                        var homeMime = (homeLogo[0] == 0xFF && homeLogo[1] == 0xD8) ? "image/jpeg" : "image/png";
+                        <img src="data:@homeMime;base64,@Convert.ToBase64String(homeLogo)"
+                             style="max-height:50px; max-width:70px;" />
+                    }
+                    @match.TeamHome.Name
+                </td>
+
+                <td><b>VS</b></td>
+
+                <!-- TEAM VISITOR -->
+                <td>
+                    @if (match.TeamVisitor.Logo is byte[] visitorLogo && visitorLogo.Length > 0)
+                    {
+                        var visitorMime = (visitorLogo[0] == 0xFF && visitorLogo[1] == 0xD8) ? "image/jpeg" : "image/png";
+                        <img src="data:@visitorMime;base64,@Convert.ToBase64String(visitorLogo)"
+                             style="max-height:50px; max-width:70px;" />
+                    }
+                    @match.TeamVisitor.Name
+                </td>
+
+                <!-- DATE -->
+                <td>
+                    @match.MatchDateTime.ToString("dd/MM/yyyy HH:mm")
+                </td>
+
+                <!-- LOCATION -->
+                <td>
+                    @match.MatchLocation
+                </td>
+
+                <!-- ACTIONS -->
+                <td>
+                    <form method="post">
+                        <input type="hidden" name="Input.MatchId" value="@match.Id" />
+                        <button type="submit" name="Input.Action" value="UpdateMatch">Modifier</button>
+                        <button type="submit" name="Input.Action" value="deleteMatch">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    }
+    else
+    {
+        <tr>
+            <td colspan="7" style="text-align:center; padding:20px;">
+                Aucun match trouvé.
+            </td>
+        </tr>
+    }
+</table>

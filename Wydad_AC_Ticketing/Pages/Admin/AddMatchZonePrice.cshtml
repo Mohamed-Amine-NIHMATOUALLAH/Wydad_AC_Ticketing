@@ -1,0 +1,82 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.Admin.AddMatchZonePriceModel
+@{
+    ViewData["Title"] = "Ajouter Prix Zone Match";
+}
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @Model.SuccessMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @Model.ErrorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<form method="post" class="mt-4">
+    <div class="mb-3">
+        <label asp-for="Input.MatchId" class="form-label">Match *</label>
+        <select asp-for="Input.MatchId" class="form-select" required>
+            <option value="">-- Sélectionner un match --</option>
+            @if (Model.matches != null)
+            {
+                foreach (var match in Model.matches)
+                {
+                    <option value="@match.Id">
+                        @match.TeamHome.ShortName vs @match.TeamVisitor.ShortName - @match.MatchDateTime.ToString("dd/MM/yyyy HH:mm")
+                    </option>
+                }
+            }
+        </select>
+        <span asp-validation-for="Input.MatchId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Input.ZoneStadeId" class="form-label">Zone *</label>
+        <select asp-for="Input.ZoneStadeId" class="form-select" required>
+            <option value="">-- Sélectionner une zone --</option> <!-- Correction ici -->
+            @if (Model.zoneStades != null)
+            {
+                foreach (var zone in Model.zoneStades)
+                {
+                    <option value="@zone.Id">
+                        @zone.Name - @zone.type - @zone.Capacity places
+                    </option>
+                }
+            }
+        </select>
+        <span asp-validation-for="Input.ZoneStadeId" class="text-danger"></span> <!-- Correction ici -->
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Input.Price" class="form-label">Prix (en MAD) *</label>
+        <input asp-for="Input.Price" type="number" step="0.01" min="0.01" class="form-control" required />
+        <span asp-validation-for="Input.Price" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Input.Status" class="form-label">Statut</label>
+        <select asp-for="Input.Status" class="form-select">
+            <option value="Available">Disponible</option>
+            <option value="SoldOut">Sold Out</option>
+            <option value="Disabled">Désactivé</option>
+        </select>
+        <span asp-validation-for="Input.Status" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Ajouter le Prix de la Zone</button>
+    <a href="/Admin/MatchZonePrices" class="btn btn-secondary">Voir tous les prix</a>
+</form>
+
+@section Scripts {
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.3/jquery.validate.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+}

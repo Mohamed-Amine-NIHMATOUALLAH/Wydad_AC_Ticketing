@@ -1,0 +1,187 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.Admin.EditMatchModel
+@{
+    ViewData["Title"] = "Modifier un Match";
+}
+
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h2 class="mb-0">Modifier le Match</h2>
+        </div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                <input asp-for="Input.MatchId" type="hidden" />
+
+                <!-- Competition -->
+                <div class="mb-3">
+                    <label asp-for="Input.CompetitionId" class="form-label">Compétition *</label>
+                    <select asp-for="Input.CompetitionId" class="form-select" required>
+                        <option value="">-- Sélectionner une compétition --</option>
+                        @foreach (var competition in Model.Competitions)
+                        {
+                            <option value="@competition.id">@competition.name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.CompetitionId" class="text-danger"></span>
+                </div>
+
+                <!-- Match Location -->
+                <div class="mb-3">
+                    <label asp-for="Input.MatchLocation" class="form-label">Lieu du Match *</label>
+                    <select asp-for="Input.MatchLocation" class="form-select" required>
+                        <option value="">-- Sélectionner un stade --</option>
+                        <option value="Stade Mohammed V">🏟️ Stade Mohammed V</option>
+                        <option value="Stade Larbi Zaouli">🏟️ Stade Larbi Zaouli</option>
+                    </select>
+                    <span asp-validation-for="Input.MatchLocation" class="text-danger"></span>
+                </div>
+
+                <!-- Home Team -->
+                <div class="mb-3">
+                    <label asp-for="Input.TeamHomeId" class="form-label">Équipe Domicile *</label>
+                    <div class="input-group mb-2">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" id="homeTeamSearch" class="form-control" placeholder="Rechercher (nom, pays...)">
+                    </div>
+                    <select asp-for="Input.TeamHomeId" id="homeTeamSelect" class="form-select" size="6" required>
+                        <option value="">-- Sélectionner l'équipe domicile --</option>
+                        @foreach (var team in Model.Teams)
+                        {
+                            <option value="@team.Id"
+                                    data-shortname="@(team.ShortName?.ToLower())"
+                                    data-fullname="@(team.Name?.ToLower())"
+                                    data-country="@(team.Country?.ToLower())">
+                                @team.ShortName - @team.Name (@team.Country)
+                            </option>
+                        }
+                    </select>
+                    <small class="form-text text-muted">Tapez pour filtrer les équipes</small>
+                    <span asp-validation-for="Input.TeamHomeId" class="text-danger"></span>
+                </div>
+
+                <!-- Away Team -->
+                <div class="mb-3">
+                    <label asp-for="Input.TeamVisitorId" class="form-label">Équipe Visiteuse *</label>
+                    <div class="input-group mb-2">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" id="awayTeamSearch" class="form-control" placeholder="Rechercher (nom, pays...)">
+                    </div>
+                    <select asp-for="Input.TeamVisitorId" id="awayTeamSelect" class="form-select" size="6" required>
+                        <option value="">-- Sélectionner l'équipe visiteuse --</option>
+                        @foreach (var team in Model.Teams)
+                        {
+                            <option value="@team.Id"
+                                    data-shortname="@(team.ShortName?.ToLower())"
+                                    data-fullname="@(team.Name?.ToLower())"
+                                    data-country="@(team.Country?.ToLower())">
+                                @team.ShortName - @team.Name (@team.Country)
+                            </option>
+                        }
+                    </select>
+                    <small class="form-text text-muted">Tapez pour filtrer les équipes</small>
+                    <span asp-validation-for="Input.TeamVisitorId" class="text-danger"></span>
+                </div>
+
+                <!-- Match Date & Time -->
+                <div class="mb-3">
+                    <label asp-for="Input.MatchDateTime" class="form-label">Date & Heure du Match *</label>
+                    <input asp-for="Input.MatchDateTime" type="datetime-local" class="form-control" required />
+                    <span asp-validation-for="Input.MatchDateTime" class="text-danger"></span>
+                </div>
+
+                <!-- Current Photo (if any) -->
+                @if (!string.IsNullOrEmpty(Model.ExistingPhotoUrl))
+                {
+                    <div class="mb-3">
+                        <label class="form-label">Photo actuelle</label>
+                        <div>
+                            <img src="@Model.ExistingPhotoUrl" alt="Photo du match" style="max-height:200px; max-width:300px;" class="img-thumbnail" />
+                        </div>
+                    </div>
+                }
+
+                <!-- New Photo Upload -->
+                <div class="mb-3">
+                    <label asp-for="LogoFile" class="form-label">Changer la photo (facultatif)</label>
+                    <input asp-for="LogoFile" type="file" class="form-control" accept="image/*" id="matchPhotoInput" />
+                    <small class="form-text text-muted">Max 5 Mo. Formats : JPG, PNG, GIF</small>
+                    <div id="photoPreview" class="mt-2"></div>
+                    <span asp-validation-for="LogoFile" class="text-danger"></span>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-save"></i> Enregistrer les modifications
+                    </button>
+                    <a asp-page="/Admin/ListeMatch" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function setupTeamSearch(searchInputId, selectId) {
+            const searchInput = document.getElementById(searchInputId);
+            const select = document.getElementById(selectId);
+            searchInput.addEventListener('input', function () {
+                const term = this.value.toLowerCase().trim();
+                let visible = 0;
+                for (let i = 1; i < select.options.length; i++) {
+                    const opt = select.options[i];
+                    const matches = (opt.dataset.shortname?.includes(term) ||
+                                    opt.dataset.fullname?.includes(term) ||
+                                    opt.dataset.country?.includes(term));
+                    opt.style.display = matches ? '' : 'none';
+                    if (matches) visible++;
+                }
+                if (visible === 1 && term) {
+                    for (let i = 1; i < select.options.length; i++) {
+                        if (select.options[i].style.display !== 'none') {
+                            select.value = select.options[i].value;
+                            break;
+                        }
+                    }
+                }
+            });
+        }
+
+        setupTeamSearch('homeTeamSearch', 'homeTeamSelect');
+        setupTeamSearch('awayTeamSearch', 'awayTeamSelect');
+
+        document.getElementById('matchPhotoInput')?.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            const preview = document.getElementById('photoPreview');
+            if (!file) {
+                preview.innerHTML = '';
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                alert('La taille du fichier dépasse 5 Mo.');
+                this.value = '';
+                preview.innerHTML = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                preview.innerHTML = `<img src="${ev.target.result}" style="max-width:300px; max-height:200px; border-radius:4px;" class="mt-2 img-thumbnail" />`;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.querySelector('form').addEventListener('submit', function (e) {
+            const home = document.getElementById('homeTeamSelect').value;
+            const away = document.getElementById('awayTeamSelect').value;
+            if (home && away && home === away) {
+                e.preventDefault();
+                alert('L’équipe domicile et l’équipe visiteuse doivent être différentes !');
+            }
+        });
+    </script>
+}

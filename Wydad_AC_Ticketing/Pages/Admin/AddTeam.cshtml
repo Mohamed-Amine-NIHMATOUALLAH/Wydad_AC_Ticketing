@@ -1,0 +1,214 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.Admin.AddTeamModel
+@using Wydad_AC_Ticketing.Services
+
+@{
+    ViewData["Title"] = "Add New Team";
+    
+    // Récupérer tous les pays et continents
+    var allCountries = CountryService.GetAllCountries();
+    var continents = CountryService.GetAllContinents();
+}
+
+<div class="container mt-4">
+    <h2>Add New Team</h2>
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger">@Model.ErrorMessage</div>
+    }
+
+    <form method="post" enctype="multipart/form-data" class="mt-3">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="Input.Name" class="form-label">Team Name *</label>
+                    <input asp-for="Input.Name" class="form-control" />
+                    <span asp-validation-for="Input.Name" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="Input.ShortName" class="form-label">Short Name *</label>
+                    <input asp-for="Input.ShortName" class="form-control" maxlength="10" />
+                    <span asp-validation-for="Input.ShortName" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="Input.Continent" class="form-label">Continent *</label>
+                    <select asp-for="Input.Continent" id="ContinentSelect" class="form-select">
+                        <option value="">Select a continent</option>
+                        @foreach (var continent in continents)
+                        {
+                            <option value="@continent">
+                                @GetContinentEmoji(continent) @continent
+                            </option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.Continent" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="Input.Country" class="form-label">Country *</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" id="CountrySearch" class="form-control" placeholder="Search country..." />
+                    </div>
+                    <select asp-for="Input.Country" id="CountrySelect" class="form-select mt-2" size="5">
+                        <option value="">Select a country</option>
+                        <!-- Countries will be populated by JavaScript -->
+                    </select>
+                    <small class="form-text text-muted">Type to filter countries</small>
+                    <span asp-validation-for="Input.Country" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="LogoFile" class="form-label">Team Logo *</label>
+            <input type="file" asp-for="LogoFile" accept=".jpg,.jpeg,.png,.gif,.webp" class="form-control" />
+            <small class="form-text text-muted">Max file size: 5MB. Supported formats: JPG, PNG, GIF, WebP</small>
+            <span asp-validation-for="LogoFile" class="text-danger"></span>
+
+            <div id="logoPreview" class="mt-2" style="display: none;">
+                <img id="previewImage" src="#" alt="Logo preview" style="max-width: 100px; max-height: 100px;" />
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add Team
+            </button>
+            <a href="/Admin/AccueilAdmin" class="btn btn-secondary ms-2">
+                <i class="bi bi-x-circle"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // Pass countries data from server to JavaScript
+        const countries = @Html.Raw(Json.Serialize(allCountries.Select(c => new {
+            name = c.Name,
+            emoji = c.Emoji,
+            continent = c.Continent,
+            code = c.Code
+        })));
+
+        const continentSelect = document.getElementById('ContinentSelect');
+        const countrySelect = document.getElementById('CountrySelect');
+        const countrySearch = document.getElementById('CountrySearch');
+
+        // Function to populate countries based on selected continent
+        function populateCountries(continent = null, searchTerm = '') {
+            countrySelect.innerHTML = '<option value="">Select a country</option>';
+
+            const filteredCountries = countries.filter(country => {
+                const matchesContinent = !continent || country.continent === continent;
+                const matchesSearch = !searchTerm ||
+                    country.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    country.emoji.includes(searchTerm) ||
+                    country.code.toLowerCase().includes(searchTerm.toLowerCase());
+                return matchesContinent && matchesSearch;
+            });
+
+            // Sort by name
+            filteredCountries.sort((a, b) => a.name.localeCompare(b.name));
+
+            filteredCountries.forEach(country => {
+                const option = document.createElement('option');
+                option.value = country.name;
+                option.textContent = `${country.emoji} ${country.name}`;
+                option.setAttribute('data-continent', country.continent);
+                option.setAttribute('data-code', country.code);
+                countrySelect.appendChild(option);
+            });
+
+            // Show count
+            const countElement = document.getElementById('countryCount');
+            if (countElement) {
+                countElement.textContent = `(${filteredCountries.length} countries)`;
+            }
+        }
+
+        // Initial population
+        populateCountries();
+
+        // Continent change event
+        continentSelect.addEventListener('change', function() {
+            const selectedContinent = this.value;
+            countrySearch.value = ''; // Clear search
+            populateCountries(selectedContinent);
+        });
+
+        // Search functionality
+        countrySearch.addEventListener('input', function() {
+            const searchTerm = this.value;
+            const selectedContinent = continentSelect.value;
+            populateCountries(selectedContinent, searchTerm);
+        });
+
+        // When a country is selected, auto-select its continent
+        countrySelect.addEventListener('change', function() {
+            if (this.value) {
+                const selectedOption = this.options[this.selectedIndex];
+                const continent = selectedOption.getAttribute('data-continent');
+                if (continent && continentSelect.value !== continent) {
+                    continentSelect.value = continent;
+                }
+            }
+        });
+
+        // Logo preview functionality
+        document.getElementById('LogoFile').addEventListener('change', function(e) {
+            const preview = document.getElementById('logoPreview');
+            const previewImage = document.getElementById('previewImage');
+
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+
+        // Validation before submit
+        document.querySelector('form').addEventListener('submit', function(e) {
+            if (countrySelect.value === '') {
+                e.preventDefault();
+                alert('Please select a country');
+                countrySelect.focus();
+            }
+        });
+    </script>
+}
+
+@functions {
+    private string GetContinentEmoji(string continent)
+    {
+        return continent switch
+        {
+            "Africa" => "🌍",
+            "Asia" => "🌏",
+            "Europe" => "🇪🇺",
+            "North America" => "🌎",
+            "South America" => "🌎",
+            "Oceania" => "🌊",
+            _ => ""
+        };
+    }
+}

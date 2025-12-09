@@ -1,0 +1,400 @@
+ :root {
+            --wac-red: #D20A0A;
+            --premium-gold: #D4AF37;
+            --dark-text: #333333;
+            --white: #FFFFFF;
+            --light-gray: #f8f9fa;
+            --border-color: #e0e0e0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--dark-text);
+        
+            line-height: 1.7;
+        }
+
+        h1, h2, h3 {
+            color: var(--wac-red);
+            font-weight: 700;
+        }
+
+        h1 {
+            font-size: clamp(1.6rem, 5vw, 3.8rem);
+            font-weight: 900;
+            line-height: 1.1;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        section {
+            padding: clamp(60px, 8vw, 100px) 0;
+        }
+
+        .btn-main {
+            background-color: var(--wac-red);
+            color: var(--white);
+            box-shadow: 0 4px 15px rgba(210, 10, 10, 0.3);
+            border: none;
+            padding: 12px 24px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .btn-main:hover {
+            background-color: #a80808;
+            color: var(--white);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(210, 10, 10, 0.4);
+        }
+
+        /* Hero Section */
+        #hero {
+            text-align: center;
+            
+        }
+
+        #hero p {
+            font-size: 1.2rem;
+            margin: 20px 0 40px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        /* Category Selector */
+        .category-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 50px;
+        }
+
+        .category-btn {
+            background-color: var(--white);
+            color: var(--dark-text);
+            border: 2px solid var(--border-color);
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .category-btn:hover {
+            background-color: var(--light-gray);
+            border-color: var(--wac-red);
+        }
+
+        .category-btn.active {
+            background-color: var(--wac-red);
+            color: var(--white);
+            border-color: var(--wac-red);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .category-btn.active.premium {
+            background-color: var(--premium-gold);
+            border-color: var(--premium-gold);
+            color: var(--dark-text);
+        }
+
+        /* Offer Cards */
+        .offer-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            margin-bottom: 30px;
+        }
+
+        .offer-card-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .offer-card-content {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .offer-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+
+        .offer-card-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--wac-red);
+            white-space: nowrap;
+        }
+
+        .offer-card.premium .offer-card-price,
+        .offer-card.premium h3 {
+            color: var(--premium-gold);
+        }
+
+        .offer-benefits {
+            list-style: none;
+            margin: 20px 0;
+            padding: 0;
+            flex-grow: 1;
+        }
+
+        .offer-benefits li {
+            padding-left: 25px;
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .offer-benefits li::before {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            color: var(--wac-red);
+        }
+
+        .offer-card.premium .offer-benefits li::before {
+            color: var(--premium-gold);
+        }
+
+        .offer-card .btn {
+            width: 100%;
+            text-align: center;
+            font-size: 1.1rem;
+            padding: 15px;
+            margin-top: auto;
+        }
+
+        .offer-card.premium .btn-main {
+            background-color: var(--premium-gold);
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+            color: var(--dark-text);
+        }
+
+        .offer-card.premium .btn-main:hover {
+            background-color: #b9952e;
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+            color: var(--dark-text);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Savings Table */
+        #savings {
+            background-color: var(--light-gray);
+        }
+
+        .savings-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0 auto;
+            max-width: 1000px;
+            background: var(--white);
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.07);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .savings-table th,
+        .savings-table td {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .savings-table th {
+            background-color: var(--dark-text);
+            color: var(--white);
+            font-size: 1.1rem;
+        }
+
+        .savings-table tr .scope {
+            font-size: 1.1rem;
+            font-weight: 600;
+            vertical-align: middle;
+            text-align: center;
+        }
+
+        .savings-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .savings-table .highlight {
+            color: var(--wac-red);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .savings-note {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.9rem;
+            color: #777;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* FAQ Section */
+        #faq {
+            background-color: var(--light-gray);
+        }
+
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .col-offer-card {
+    display: none;
+}
+
+        .accordion-button {
+            background-color: var(--white);
+            color: var(--dark-text);
+            border: 1px solid var(--border-color);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .accordion-button:not(.collapsed) {
+            background-color: var(--wac-red);
+            color: var(--white);
+        }
+
+        .accordion-button:focus {
+            box-shadow: 0 0 0 0.25rem rgba(210, 10, 10, 0.25);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark-text);
+            color: var(--white);
+            padding: 60px 0 30px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 40px;
+            text-align: left;
+            margin-bottom: 40px;
+        }
+
+        .footer-col {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .footer-col h4 {
+            color: var(--white);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--wac-red);
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        .footer-col ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-col ul li a {
+            color: #ccc;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-col ul li a:hover {
+            color: var(--wac-red);
+        }
+
+        .social-links a {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            height: 40px;
+            width: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            margin-right: 10px;
+            border-radius: 50%;
+            color: var(--white);
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            background-color: var(--wac-red);
+            transform: translateY(-2px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #444;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .category-btn {
+                padding: 8px 15px;
+                font-size: 1rem;
+            }
+            
+            .savings-table {
+                font-size: 0.85rem;
+            }
+            
+            .savings-table th,
+            .savings-table td {
+                padding: 12px 8px;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }

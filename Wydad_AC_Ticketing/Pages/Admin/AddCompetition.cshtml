@@ -1,0 +1,196 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.Admin.AddCompetitionModel
+@{
+}
+
+<form method="post" enctype="multipart/form-data">
+    <div>
+        <label asp-for="Input.name">Name</label>
+        <input asp-for="Input.name" />
+        <span asp-validation-for="Input.name" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label asp-for="Input.type">Type</label>
+        <select asp-for="Input.type" id="typeSelect">
+            <option value="">Select type</option>
+            <option value="National League">National League</option>
+            <option value="National Cup">National Cup</option>
+            <option value="International Club">International Club</option>
+            <option value="Friendly">Friendly</option>
+            <option value="World Club">World Club</option>
+            <option value="Regional">Regional</option>
+        </select>
+        <span asp-validation-for="Input.type" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label asp-for="Input.region">Region</label>
+        <select asp-for="Input.region" id="regionSelect">
+            <option value="">Select region</option>
+            <option value="World">World</option>
+            <option value="Africa">Africa</option>
+            <option value="Arab">Arab</option>
+            <option value="Morocco">Morocco</option>
+        </select>
+        <span asp-validation-for="Input.region" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label asp-for="LogoFile">Logo</label>
+        <input type="file" asp-for="LogoFile" accept=".jpg,.jpeg,.png,.gif" />
+        <span asp-validation-for="LogoFile" class="text-danger"></span>
+    </div>
+
+    <button type="submit">Add Competition</button>
+</form>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const typeSelect = document.getElementById('typeSelect');
+        const regionSelect = document.getElementById('regionSelect');
+
+        // Définir les combinaisons valides (type -> régions)
+        const typeToRegions = {
+            'National League': ['Morocco'],
+            'National Cup': ['Morocco'],
+            'International Club': ['Africa', 'Arab'],
+            'Friendly': ['World', 'Africa', 'Arab', 'Morocco'],
+            'World Club': ['World'],
+            'Regional': ['Africa', 'Arab']
+        };
+
+        // Définir les combinaisons valides (région -> types)
+        const regionToTypes = {
+            'Morocco': ['National League', 'National Cup', 'Friendly'],
+            'Africa': ['International Club', 'Friendly', 'Regional'],
+            'Arab': ['International Club', 'Friendly', 'Regional'],
+            'World': ['Friendly', 'World Club']
+        };
+
+        // Fonction pour mettre à jour les régions basées sur le type sélectionné
+        function updateRegionsBasedOnType() {
+            const selectedType = typeSelect.value;
+            const currentRegion = regionSelect.value;
+
+            // Si aucun type sélectionné, afficher toutes les régions
+            if (!selectedType) {
+                enableAllOptions(regionSelect, ['World', 'Africa', 'Arab', 'Morocco']);
+                return;
+            }
+
+            // Récupérer les régions valides pour ce type
+            const validRegions = typeToRegions[selectedType] || [];
+
+            // Mettre à jour les options de région
+            updateSelectOptions(regionSelect, validRegions, currentRegion);
+
+            // Si la région actuelle n'est pas valide, la réinitialiser
+            if (currentRegion && !validRegions.includes(currentRegion)) {
+                regionSelect.value = '';
+            }
+        }
+
+        // Fonction pour mettre à jour les types basés sur la région sélectionnée
+        function updateTypesBasedOnRegion() {
+            const selectedRegion = regionSelect.value;
+            const currentType = typeSelect.value;
+
+            // Si aucune région sélectionnée, afficher tous les types
+            if (!selectedRegion) {
+                enableAllOptions(typeSelect, ['National League', 'National Cup', 'International Club', 'Friendly', 'World Club', 'Regional']);
+                return;
+            }
+
+            // Récupérer les types valides pour cette région
+            const validTypes = regionToTypes[selectedRegion] || [];
+
+            // Mettre à jour les options de type
+            updateSelectOptions(typeSelect, validTypes, currentType);
+
+            // Si le type actuel n'est pas valide, le réinitialiser
+            if (currentType && !validTypes.includes(currentType)) {
+                typeSelect.value = '';
+            }
+        }
+
+        // Fonction pour mettre à jour les options d'un select
+        function updateSelectOptions(selectElement, validValues, currentValue) {
+            // Sauvegarder la valeur actuelle
+            const savedValue = currentValue;
+
+            // Activer/désactiver les options
+            Array.from(selectElement.options).forEach(option => {
+                if (option.value === '') {
+                    // Toujours garder l'option vide activée
+                    option.disabled = false;
+                } else if (validValues.includes(option.value)) {
+                    option.disabled = false;
+                    option.style.display = '';
+                } else {
+                    option.disabled = true;
+                    option.style.display = 'none';
+                }
+            });
+
+            // Restaurer la valeur si elle est toujours valide
+            if (savedValue && validValues.includes(savedValue)) {
+                selectElement.value = savedValue;
+            } else if (selectElement.value !== '') {
+                selectElement.value = '';
+            }
+        }
+
+        // Fonction pour activer toutes les options
+        function enableAllOptions(selectElement, allValues) {
+            Array.from(selectElement.options).forEach(option => {
+                if (option.value === '' || allValues.includes(option.value)) {
+                    option.disabled = false;
+                    option.style.display = '';
+                }
+            });
+        }
+
+        // Écouter les changements
+        typeSelect.addEventListener('change', function() {
+            updateRegionsBasedOnType();
+            // Après avoir mis à jour les régions, vérifier si le type sélectionné est toujours valide
+            // pour la région actuelle (si une région est sélectionnée)
+            if (regionSelect.value) {
+                updateTypesBasedOnRegion();
+            }
+        });
+
+        regionSelect.addEventListener('change', function() {
+            updateTypesBasedOnRegion();
+            // Après avoir mis à jour les types, vérifier si la région sélectionnée est toujours valide
+            // pour le type actuel (si un type est sélectionné)
+            if (typeSelect.value) {
+                updateRegionsBasedOnType();
+            }
+        });
+
+        // Initialiser les états
+        updateRegionsBasedOnType();
+        updateTypesBasedOnRegion();
+
+        // Ajouter un style pour les options désactivées
+        const style = document.createElement('style');
+        style.textContent = `
+            select option:disabled {
+                color: #ccc;
+            }
+        `;
+        document.head.appendChild(style);
+    });
+</script>

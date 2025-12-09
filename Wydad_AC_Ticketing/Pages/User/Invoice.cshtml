@@ -1,0 +1,194 @@
+﻿@page
+@using Wydad_AC_Ticketing.Models
+@model Wydad_AC_Ticketing.Pages.User.InvoiceModel
+@{
+    ViewData["Title"] = "Facture - Wydad AC Ticketing";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="/css/invoice.css" />
+}
+
+<div class="invoice-container">
+    <button class="print-btn" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimer
+    </button>
+
+    <div class="invoice-card">
+        <div class="invoice-header">
+            <div class="invoice-logo">
+                <i class="fas fa-ticket-alt"></i>
+            </div>
+            <h1 class="invoice-title">FACTURE PROFORMA</h1>
+            <p class="invoice-number">N° @Model.InvoiceNumber</p>
+            <p style="margin-top: 10px; opacity: 0.9;">@DateTime.Now.ToString("dd MMMM yyyy", new System.Globalization.CultureInfo("fr-FR"))</p>
+        </div>
+
+        <div class="invoice-body">
+            <!-- Information Client & Wydad -->
+            <div class="info-section">
+                <div class="info-block">
+                    <h3><i class="fas fa-building"></i> Wydad Athletic Club</h3>
+                    <p><strong>Adresse:</strong> Casablanca, Maroc</p>
+                    <p><strong>Email:</strong> contact@wydad.com</p>
+                    <p><strong>Tél:</strong> +212 522 xxx xxx</p>
+                </div>
+
+                <div class="info-block">
+                    <h3><i class="fas fa-user"></i> Client</h3>
+                    <p><strong>Nom:</strong> @Model.CurrentUser?.Prenom @Model.CurrentUser?.Nom</p>
+                    <p><strong>Email:</strong> @Model.CurrentUser?.Email</p>
+                    <p><strong>Tél:</strong> @Model.CurrentUser?.Telephone</p>
+                    <p><strong>CIN:</strong> @Model.CurrentUser?.CIN</p>
+                </div>
+            </div>
+
+            <!-- Match Info -->
+            @if (Model.Match != null)
+            {
+                <div class="match-info-box">
+                    <h3><i class="fas fa-futbol"></i> Détails du Match</h3>
+                    <div class="match-details-grid">
+                        <div class="match-detail-item">
+                            <i class="fas fa-users"></i>
+                            <span><strong>@Model.Match.TeamHome?.ShortName vs @Model.Match.TeamVisitor?.ShortName</strong></span>
+                        </div>
+                        <div class="match-detail-item">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>@Model.Match.MatchDateTime.ToString("dd/MM/yyyy")</span>
+                        </div>
+                        <div class="match-detail-item">
+                            <i class="fas fa-clock"></i>
+                            <span>@Model.Match.MatchDateTime.ToString("HH:mm")</span>
+                        </div>
+                        <div class="match-detail-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>@Model.Match.MatchLocation</span>
+                        </div>
+                        <div class="match-detail-item">
+                            <i class="fas fa-trophy"></i>
+                            <span>@Model.Match.Competition?.name</span>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Items Table -->
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th>Zone</th>
+                        <th class="quantity">Quantité</th>
+                        <th class="price">Prix Unitaire</th>
+                        <th class="price">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.InvoiceItems)
+                    {
+                        <tr>
+                            <td class="zone-name">@item.ZoneName</td>
+                            <td class="quantity">@item.Quantity</td>
+                            <td class="price">@item.UnitPrice.ToString("F2") DH</td>
+                            <td class="price">@item.TotalPrice.ToString("F2") DH</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <!-- Totals -->
+            <div class="totals-section">
+                <div class="total-row">
+                    <span>Nombre total de tickets</span>
+                    <span><strong>@Model.TotalTickets</strong></span>
+                </div>
+                <div class="total-row">
+                    <span>Sous-total</span>
+                    <span><strong>@Model.TotalAmount.ToString("F2") DH</strong></span>
+                </div>
+                <div class="total-row">
+                    <span>Frais de service</span>
+                    <span><strong>0 DH</strong></span>
+                </div>
+                <div class="total-row grand-total">
+                    <span>TOTAL À PAYER</span>
+                    <span>@Model.TotalAmount.ToString("F2") DH</span>
+                </div>
+            </div>
+
+            <!-- Payment Methods - 2 OPTIONS -->
+            <div class="payment-section">
+                <h3><i class="fas fa-credit-card"></i> Choisissez votre méthode de paiement</h3>
+
+                <form method="post">
+                    <input type="hidden" asp-for="MatchId" value="@Model.MatchId" />
+                    <input type="hidden" asp-for="UserId" value="@Model.UserId" />
+                    <input type="hidden" id="selectedPaymentMethod" name="paymentMethod" value="" />
+
+                    <div class="payment-methods">
+                        <!-- OPTION 1 : STRIPE -->
+                        <div class="payment-option" data-method="stripe">
+                            <i class="fas fa-credit-card"></i>
+                            <h4>Paiement en ligne</h4>
+                            <p>Carte bancaire (Stripe)</p>
+                            <small style="color: #28a745; margin-top: 5px; display: block;">
+                                <i class="fas fa-shield-alt"></i> Paiement sécurisé
+                            </small>
+                        </div>
+
+                        <!-- OPTION 2 : ESPÈCES -->
+                        <div class="payment-option" data-method="cash">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <h4>Espèces</h4>
+                            <p>Au guichet du stade</p>
+                            <small style="color: #ff9800; margin-top: 5px; display: block;">
+                                <i class="fas fa-clock"></i> Payer dans les 48h
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <a href="/User/Reservation?matchId=@Model.MatchId&userId=@Model.UserId" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Retour
+                        </a>
+                        <button type="submit" class="btn btn-primary" id="confirmPaymentBtn" disabled>
+                            <i class="fas fa-lock"></i> Procéder au paiement
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.payment-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove selected class from all
+                document.querySelectorAll('.payment-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+
+                // Add selected class to clicked
+                this.classList.add('selected');
+
+                // Set hidden input value
+                const method = this.dataset.method;
+                document.getElementById('selectedPaymentMethod').value = method;
+
+                // Enable button
+                document.getElementById('confirmPaymentBtn').disabled = false;
+
+                // Update button text based on method
+                const btn = document.getElementById('confirmPaymentBtn');
+                if (method === 'stripe') {
+                    btn.innerHTML = '<i class="fas fa-lock"></i> Payer maintenant';
+                } else {
+                    btn.innerHTML = '<i class="fas fa-check"></i> Confirmer la réservation';
+                }
+            });
+        });
+    </script>
+}

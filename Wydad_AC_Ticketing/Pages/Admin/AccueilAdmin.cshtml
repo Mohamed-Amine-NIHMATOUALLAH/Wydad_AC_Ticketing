@@ -1,0 +1,144 @@
+﻿@page
+@using Wydad_AC_Ticketing.Services
+@using static Wydad_AC_Ticketing.Services.CountryService
+@model Wydad_AC_Ticketing.Pages.Admin.AccueilAdminModel
+@{
+    var competitions = Model.Competitions;
+    var teams = Model.Teams;
+    var zones = Model.Zones;
+    List<CountryInfo> countryInfos = CountryService.GetAllCountries();
+}
+
+<!-- Table des Compétitions -->
+<h2>Compétitions</h2>
+<table>
+    <tr>
+        <th>Logo</th>
+        <th>Nom</th>
+        <th>Région</th>
+        <th>Type</th>
+        <th>Actions</th>
+    </tr>
+
+    @foreach (var competition in competitions)
+    {
+        <tr>
+            <td>
+                @if (competition.logo is byte[] logoBytes && logoBytes.Length > 0)
+                {
+                    var mime = (logoBytes[0] == 0xFF && logoBytes[1] == 0xD8) ? "image/jpeg" : "image/png";
+                    <img src="data:@mime;base64,@Convert.ToBase64String(logoBytes)" style="max-height:60px; max-width:100px;" />
+                }
+                else
+                {
+                    <span>(pas de logo)</span>
+                }
+            </td>
+
+            <td>@competition.name</td>
+            <td>@competition.region</td>
+            <td>@competition.type</td>
+
+            <td>
+                <form method="post">
+                    <input type="hidden" name="Input.competitionId" value="@competition.id" />
+                    <button type="submit" name="Input.Action" value="edit">Modifier</button>
+                    <button type="submit" name="Input.Action" value="delete">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>
+
+<br />
+<br />
+
+<!-- Table des Équipes -->
+<h2>Équipes (@teams?.Count ?? 0)</h2>
+<table>
+    <tr>
+        <th>Logo</th>
+        <th>Nom</th>
+        <th>ShortName</th>
+        <th>Continent</th>
+        <th>Pays</th>
+        <th>Actions</th>
+    </tr>
+
+    @if (teams != null && teams.Any())
+    {
+        @foreach (var team in teams)
+        {
+            // Trouver le pays correspondant (LINQ) avec gestion du null
+            var country = countryInfos?.FirstOrDefault(c => c.Name == team.Country);
+            var emoji = country?.Emoji ?? "🏳️";
+
+            <tr>
+                <td>
+                    @if (team.Logo != null && team.Logo.Length > 0)
+                    {
+                        var mime = (team.Logo[0] == 0xFF && team.Logo[1] == 0xD8) ? "image/jpeg" : "image/png";
+                        <img src="data:@mime;base64,@Convert.ToBase64String(team.Logo)" style="max-height:60px; max-width:100px;" />
+                    }
+                    else
+                    {
+                        <span>(pas de logo)</span>
+                    }
+                </td>
+
+                <td>@team.Name</td>
+                <td>@team.ShortName</td>
+                <td>@team.Continent</td>
+                <td>@emoji</td>
+
+                <td>
+                    <form method="post">
+                        <input type="hidden" name="Input.teamId" value="@team.Id" />
+                        <button type="submit" name="Input.Action" value="deleteTeam">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    }
+    else
+    {
+        <tr>
+            <td colspan="6" style="text-align: center;">Aucune équipe trouvée</td>
+        </tr>
+    }
+</table>
+
+
+<h2>Équipes (@zones?.Count ?? 0)</h2>
+<table>
+    <tr>
+        <th>Nom</th>
+        <th>Type</th>
+        <th>capasiter</th>
+    </tr>
+
+    @if (zones != null && zones.Any())
+    {
+        @foreach (var zone in zones)
+        {
+            <tr>
+                <td>@zone.Name</td>
+                <td>@zone.type</td>
+                <td>@zone.Capacity</td>
+                <td>
+                    <form method="post">
+                        <input type="hidden" name="Input.zoneId" value="@zone.Id" />
+                        <button type="submit" name="Input.Action" value="UpdateZone">Modifier</button>
+                        <button type="submit" name="Input.Action" value="deleteZone">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    }
+    else
+    {
+        <tr>
+            <td colspan="6" style="text-align: center;">Aucune ZONE trouvée</td>
+        </tr>
+    }
+</table>

@@ -1,0 +1,190 @@
+﻿@page
+@model AllSubscriptionsModel
+@{
+    ViewData["Title"] = "Gestion des Abonnements";
+}
+
+@section Styles {
+    <style>
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid;
+        }
+
+            .stat-card.success {
+                border-left-color: #28a745;
+            }
+
+            .stat-card.warning {
+                border-left-color: #ffc107;
+            }
+
+            .stat-card.danger {
+                border-left-color: #dc3545;
+            }
+
+            .stat-card.info {
+                border-left-color: #17a2b8;
+            }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+}
+
+<div class="container py-5">
+    <h1 class="mb-4"><i class="fas fa-id-card"></i> Gestion des Abonnements</h1>
+
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle"></i> @Model.SuccessMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-triangle"></i> @Model.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Statistiques -->
+    <div class="stats-grid">
+        <div class="stat-card success">
+            <div class="stat-label">Abonnements Actifs</div>
+            <div class="stat-value text-success">@Model.TotalActiveSubscriptions</div>
+        </div>
+
+        <div class="stat-card warning">
+            <div class="stat-label">En Attente de Paiement</div>
+            <div class="stat-value text-warning">@Model.TotalPendingSubscriptions</div>
+        </div>
+
+        <div class="stat-card danger">
+            <div class="stat-label">Annulés</div>
+            <div class="stat-value text-danger">@Model.TotalCancelledSubscriptions</div>
+        </div>
+
+        <div class="stat-card info">
+            <div class="stat-label">Revenu Total</div>
+            <div class="stat-value text-info">@Model.TotalRevenue.ToString("N2") MAD</div>
+        </div>
+    </div>
+
+    <!-- Table des abonnements -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Tous les Abonnements (@Model.AllSubscriptions.Count)</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Référence</th>
+                            <th>Utilisateur</th>
+                            <th>Type</th>
+                            <th>Saison</th>
+                            <th>Prix</th>
+                            <th>Statut</th>
+                            <th>Date création</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var sub in Model.AllSubscriptions)
+                        {
+                            <tr>
+                                <td><code>@sub.SubscriptionReference</code></td>
+                                <td>
+                                    <strong>@sub.UserName</strong><br />
+                                    <small class="text-muted">@sub.UserEmail</small>
+                                </td>
+                                <td>
+                                    <span class="badge" style="background-color: @GetCategoryColor(sub.Category); color: #ffffff;">
+                                        @sub.TypeName
+                                    </span>
+                                </td>
+                                <td>@sub.SeasonName</td>
+                                <td class="fw-bold">@sub.Price.ToString("N2") MAD</td>
+                                <td>
+                                    @if (sub.Status == "Active")
+                                    {
+                                        <span class="badge bg-success">Actif</span>
+                                    }
+                                    else if (sub.Status == "Pending")
+                                    {
+                                        <span class="badge bg-warning">En attente</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">@sub.Status</span>
+                                    }
+                                </td>
+                                <td>@sub.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    @if (sub.Status == "Pending")
+                                    {
+                                        <form method="post" asp-page-handler="ActivateSubscription" style="display: inline;">
+                                            <input type="hidden" name="subscriptionId" value="@sub.SubscriptionId" />
+                                            <button type="submit" class="btn btn-sm btn-success" title="Activer">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </form>
+                                    }
+
+                                    @if (sub.Status != "Cancelled")
+                                    {
+                                        <form method="post" asp-page-handler="CancelSubscription" style="display: inline;">
+                                            <input type="hidden" name="subscriptionId" value="@sub.SubscriptionId" />
+                                            <button type="submit" class="btn btn-sm btn-danger" title="Annuler"
+                                                    onclick="return confirm('Annuler cet abonnement ?')">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetCategoryColor(string category)
+    {
+        return category switch
+        {
+            "PELOUSE" => "#28a745",
+            "TRIBUNE" => "#17a2b8",
+            "PREMIUM" => "#ffc107",
+            "VIP" => "#dc3545",
+            "VVIP" => "#343a40",
+            _ => "#6c757d"
+        };
+    }
+}

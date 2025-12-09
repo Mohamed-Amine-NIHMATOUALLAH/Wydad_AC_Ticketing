@@ -1,0 +1,93 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.signupModel
+@{
+    ViewData["Title"] = "Inscription";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true">
+}
+
+<main class="auth-page auth-page bg-overlay1">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header gradient-primary">
+                <img src="~/images/logoss.png" alt="Wydad Athletic Club" class="auth-logo">
+                <h1>S'inscrire</h1>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger">
+                    @Model.ErrorMessage
+                </div>
+            }
+
+            <form class="auth-form" method="post">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="Prenom">Prénom *</label>
+                        <input type="text" id="Prenom" name="Input.Prenom"
+                               value="@Model.Input?.Prenom" placeholder="Votre prénom" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Nom">Nom *</label>
+                        <input type="text" id="Nom" name="Input.Nom"
+                               value="@Model.Input?.Nom" placeholder="Votre nom" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="Email">Email *</label>
+                    <input type="email" id="Email" name="Input.Email"
+                           value="@Model.Input?.Email" placeholder="votre@email.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="Telephone">Téléphone *</label>
+                    <input type="tel" id="Telephone" name="Input.Telephone"
+                           value="@Model.Input?.Telephone" placeholder="0612345678" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="CIN">CIN *</label>
+                    <input type="text" id="CIN" name="Input.CIN"
+                           value="@Model.Input?.CIN" placeholder="AB123456" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="DateNaissance">Date de Naissance *</label>
+                    <input type="date" id="DateNaissance" name="Input.DateNaissance"
+                           value="@Model.Input?.DateNaissance?.ToString("yyyy-MM-dd")" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="Password">Mot de passe *</label>
+                    <input type="password" id="Password" name="Input.Password"
+                           placeholder="••••••••" required>
+                    <small>Minimum 6 caractères</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="ConfirmPassword">Confirmer le mot de passe *</label>
+                    <input type="password" id="ConfirmPassword" name="Input.ConfirmPassword"
+                           placeholder="••••••••" required>
+                </div>
+
+                <div class="form-group checkbox">
+                    <input type="checkbox" id="AcceptTerms" name="Input.AcceptTerms" value="true" required>
+                    <label for="AcceptTerms">
+                        J'accepte les <a href="#" class="terms-link">conditions d'utilisation</a> *
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-large">Créer mon compte</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Vous avez déjà un compte ? <a asp-page="/login">Se connecter</a></p>
+            </div>
+        </div>
+    </div>
+</main>
