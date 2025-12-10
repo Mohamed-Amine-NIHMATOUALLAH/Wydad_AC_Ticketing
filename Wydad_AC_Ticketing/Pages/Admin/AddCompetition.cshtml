@@ -1,0 +1,529 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.Admin.AddCompetitionModel
+@{
+    ViewData["Title"] = "Ajouter une Compétition";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <style>
+        .form-preview {
+            margin-top: 20px;
+        }
+
+        .logo-preview {
+            width: 120px;
+            height: 120px;
+            border: 2px dashed var(--admin-border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .logo-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .logo-preview-placeholder {
+            text-align: center;
+            color: var(--admin-text-light);
+        }
+
+        .logo-preview-placeholder i {
+            font-size: 32px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .file-input-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 12px 16px;
+            border: 2px dashed var(--admin-border);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .file-input-label:hover {
+            border-color: var(--admin-primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .file-input-label i {
+            color: var(--admin-primary);
+            margin-bottom: 8px;
+            display: block;
+            font-size: 24px;
+        }
+
+        .file-input {
+            position: absolute;
+            width: 0;
+            height: 0;
+            opacity: 0;
+        }
+
+        .file-name {
+            margin-top: 8px;
+            font-size: 14px;
+            color: var(--admin-text-light);
+        }
+
+        .validation-help {
+            font-size: 12px;
+            color: var(--admin-text-light);
+            margin-top: 4px;
+        }
+
+        .form-help {
+            background: #f8fafc;
+            border-left: 4px solid var(--admin-primary);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        .form-help-title {
+            font-weight: 600;
+            color: var(--admin-text);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-help-list {
+            margin: 0;
+            padding-left: 20px;
+            color: var(--admin-text-light);
+            font-size: 14px;
+        }
+
+        .form-help-list li {
+            margin-bottom: 4px;
+        }
+
+        .type-hint {
+            font-size: 12px;
+            color: var(--admin-text-light);
+            margin-top: 4px;
+            padding: 8px;
+            background: #f8fafc;
+            border-radius: 4px;
+            border-left: 3px solid var(--admin-warning);
+        }
+
+        .region-hint {
+            font-size: 12px;
+            color: var(--admin-text-light);
+            margin-top: 4px;
+            padding: 8px;
+            background: #f8fafc;
+            border-radius: 4px;
+            border-left: 3px solid var(--admin-info);
+        }
+
+        .combo-disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .combo-enabled {
+            opacity: 1;
+            cursor: pointer;
+        }
+
+        .form-section {
+            margin-bottom: 32px;
+        }
+
+        .form-section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--admin-text);
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--admin-border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .required-field::after {
+            content: ' *';
+            color: var(--admin-danger);
+        }
+
+        .combo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+       
+        
+    </style>
+}
+
+<div class="admin-form-container">
+    <!-- Header -->
+    <div class="form-header">
+        <h1 class="form-title">Ajouter une Compétition</h1>
+        <p class="form-subtitle">Créez une nouvelle compétition pour le système</p>
+    </div>
+
+    <!-- Form Help -->
+    <div class="form-help">
+        <h4 class="form-help-title">
+            <i class="fas fa-info-circle"></i>
+            Informations importantes
+        </h4>
+        <ul class="form-help-list">
+            <li>Le logo doit être de format JPG, PNG ou GIF (max 5MB)</li>
+            <li>Le nom doit être unique dans le système</li>
+            <li>Certaines combinaisons Type/Région sont prédéfinies</li>
+            <li>Les champs marqués d'un * sont obligatoires</li>
+        </ul>
+    </div>
+
+    <!-- Alerts -->
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle"></i>
+            @Model.ErrorMessage
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i>
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <!-- Form -->
+    <form method="post" enctype="multipart/form-data">
+        <!-- Basic Information -->
+        <div class="form-section">
+            <h3 class="form-section-title">
+                <i class="fas fa-info-circle"></i>
+                Informations de base
+            </h3>
+            
+            <div class="form-group">
+                <label asp-for="Input.name" class="form-label required-field">Nom de la compétition</label>
+                <input asp-for="Input.name" class="form-control" 
+                       placeholder="Ex: Botola Pro, Champions League, Coupe du Maroc" />
+                <span asp-validation-for="Input.name" class="text-danger"></span>
+                <div class="validation-help">Le nom doit être unique et descriptif</div>
+            </div>
+
+            <!-- Type & Region Grid -->
+            <div class="combo-grid">
+                <div class="form-group">
+                    <label asp-for="Input.type" class="form-label required-field">Type de compétition</label>
+                    <select asp-for="Input.type" id="typeSelect" class="form-select">
+                        <option value="">-- Sélectionner un type --</option>
+                        <option value="National League">National League</option>
+                        <option value="National Cup">National Cup</option>
+                        <option value="International Club">International Club</option>
+                        <option value="Friendly">Friendly</option>
+                        <option value="World Club">World Club</option>
+                        <option value="Regional">Regional</option>
+                    </select>
+                    <span asp-validation-for="Input.type" class="text-danger"></span>
+                    <div class="type-hint" id="typeHint">
+                        Sélectionnez d'abord un type pour voir les régions disponibles
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Input.region" class="form-label required-field">Région</label>
+                    <select asp-for="Input.region" id="regionSelect" class="form-select" disabled>
+                        <option value="">-- Sélectionner une région --</option>
+                        <option value="World">World</option>
+                        <option value="Africa">Africa</option>
+                        <option value="Arab">Arab</option>
+                        <option value="Morocco">Morocco</option>
+                    </select>
+                    <span asp-validation-for="Input.region" class="text-danger"></span>
+                    <div class="region-hint" id="regionHint">
+                        Sélectionnez d'abord le type de compétition
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logo Upload -->
+        <div class="form-section">
+            <h3 class="form-section-title">
+                <i class="fas fa-image"></i>
+                Logo de la compétition
+            </h3>
+            
+            <div class="form-group">
+                <div class="file-input-container">
+                    <label class="file-input-label" for="LogoFile">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span>Cliquez pour télécharger un logo</span>
+                        <div class="validation-help">
+                            Formats acceptés: JPG, PNG, GIF • Taille max: 5MB
+                        </div>
+                    </label>
+                    <input asp-for="LogoFile" type="file" class="file-input" id="LogoFile" 
+                           accept=".jpg,.jpeg,.png,.gif" />
+                    <span asp-validation-for="LogoFile" class="text-danger"></span>
+                </div>
+
+                <!-- Preview -->
+                <div class="form-preview">
+                    <div class="logo-preview" id="logoPreview">
+                        <div class="logo-preview-placeholder">
+                            <i class="fas fa-trophy"></i>
+                            <div>Aperçu du logo</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-plus-circle"></i>
+                Créer la compétition
+            </button>
+            <a asp-page="/Admin/AccueilAdmin" class="btn btn-secondary">
+                <i class="fas fa-times"></i>
+                Annuler
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const typeSelect = document.getElementById('typeSelect');
+            const regionSelect = document.getElementById('regionSelect');
+            const typeHint = document.getElementById('typeHint');
+            const regionHint = document.getElementById('regionHint');
+            const logoInput = document.getElementById('LogoFile');
+            const logoPreview = document.getElementById('logoPreview');
+
+            // Définir les combinaisons valides
+            const typeToRegions = {
+                'National League': ['Morocco'],
+                'National Cup': ['Morocco'],
+                'International Club': ['Africa', 'Arab'],
+                'Friendly': ['World', 'Africa', 'Arab', 'Morocco'],
+                'World Club': ['World'],
+                'Regional': ['Africa', 'Arab']
+            };
+
+            const regionToTypes = {
+                'Morocco': ['National League', 'National Cup', 'Friendly'],
+                'Africa': ['International Club', 'Friendly', 'Regional'],
+                'Arab': ['International Club', 'Friendly', 'Regional'],
+                'World': ['Friendly', 'World Club']
+            };
+
+            // Mettre à jour les régions disponibles
+            function updateRegionsBasedOnType() {
+                const selectedType = typeSelect.value;
+                
+                if (!selectedType) {
+                    regionSelect.disabled = true;
+                    regionSelect.innerHTML = '<option value="">-- Sélectionner une région --</option>';
+                    typeHint.textContent = 'Sélectionnez d\'abord un type pour voir les régions disponibles';
+                    regionHint.textContent = 'Sélectionnez d\'abord le type de compétition';
+                    return;
+                }
+
+                const validRegions = typeToRegions[selectedType] || [];
+                const currentRegion = regionSelect.value;
+                
+                // Activer le select
+                regionSelect.disabled = false;
+                regionSelect.classList.remove('combo-disabled');
+                regionSelect.classList.add('combo-enabled');
+                
+                // Mettre à jour les options
+                regionSelect.innerHTML = '<option value="">-- Sélectionner une région --</option>';
+                validRegions.forEach(region => {
+                    const option = document.createElement('option');
+                    option.value = region;
+                    option.textContent = getRegionDisplayName(region);
+                    option.disabled = false;
+                    regionSelect.appendChild(option);
+                });
+
+                // Restaurer la valeur si elle est toujours valide
+                if (currentRegion && validRegions.includes(currentRegion)) {
+                    regionSelect.value = currentRegion;
+                }
+
+                // Mettre à jour les hints
+                typeHint.textContent = getTypeDescription(selectedType);
+                regionHint.textContent = validRegions.length === 1 
+                    ? `Cette compétition est limitée à la région: ${getRegionDisplayName(validRegions[0])}`
+                    : `Régions disponibles pour ${selectedType.toLowerCase()}`;
+            }
+
+            // Mettre à jour les types disponibles
+            function updateTypesBasedOnRegion() {
+                const selectedRegion = regionSelect.value;
+                
+                if (!selectedRegion) {
+                    typeHint.textContent = 'Sélectionnez d\'abord un type pour voir les régions disponibles';
+                    return;
+                }
+
+                const validTypes = regionToTypes[selectedRegion] || [];
+                
+                // Mettre à jour les hints
+                regionHint.textContent = getRegionDescription(selectedRegion);
+                typeHint.textContent = validTypes.length === 1 
+                    ? `Cette région est limitée aux compétitions: ${validTypes[0]}`
+                    : `Types de compétition disponibles pour la région ${getRegionDisplayName(selectedRegion)}`;
+            }
+
+            // Helper functions
+            function getRegionDisplayName(region) {
+                const names = {
+                    'World': '🌍 Monde',
+                    'Africa': '🌍 Afrique',
+                    'Arab': '🌍 Monde Arabe',
+                    'Morocco': '🇲🇦 Maroc'
+                };
+                return names[region] || region;
+            }
+
+            function getTypeDescription(type) {
+                const descriptions = {
+                    'National League': 'Championnat national (ex: Botola Pro)',
+                    'National Cup': 'Coupe nationale (ex: Coupe du Trône)',
+                    'International Club': 'Compétition internationale de clubs',
+                    'Friendly': 'Match amical',
+                    'World Club': 'Compétition mondiale de clubs',
+                    'Regional': 'Compétition régionale'
+                };
+                return descriptions[type] || type;
+            }
+
+            function getRegionDescription(region) {
+                const descriptions = {
+                    'World': 'Compétition mondiale',
+                    'Africa': 'Compétition africaine',
+                    'Arab': 'Compétition arabe',
+                    'Morocco': 'Compétition marocaine'
+                };
+                return descriptions[region] || region;
+            }
+
+            // Logo preview
+            logoInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                
+                if (!file) {
+                    logoPreview.innerHTML = `
+                        <div class="logo-preview-placeholder">
+                            <i class="fas fa-trophy"></i>
+                            <div>Aperçu du logo</div>
+                        </div>`;
+                    return;
+                }
+
+                // Vérifier la taille
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Le fichier est trop volumineux. Maximum: 5MB');
+                    this.value = '';
+                    return;
+                }
+
+                // Vérifier le type
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+                if (!validTypes.includes(file.type)) {
+                    alert('Format de fichier non supporté. Formats acceptés: JPG, PNG, GIF');
+                    this.value = '';
+                    return;
+                }
+
+                // Afficher l'aperçu
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    logoPreview.innerHTML = `<img src="${event.target.result}" alt="Aperçu du logo">`;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // Écouter les changements
+            typeSelect.addEventListener('change', updateRegionsBasedOnType);
+            regionSelect.addEventListener('change', updateTypesBasedOnRegion);
+
+            // Initialiser
+            updateRegionsBasedOnType();
+
+            // Validation du formulaire
+            const form = document.querySelector('form');
+            form.addEventListener('submit', function(e) {
+                const name = document.querySelector('[name="Input.name"]').value.trim();
+                const type = typeSelect.value;
+                const region = regionSelect.value;
+                const logo = logoInput.files[0];
+
+                if (!name) {
+                    e.preventDefault();
+                    alert('Veuillez saisir le nom de la compétition');
+                    return false;
+                }
+
+                if (!type) {
+                    e.preventDefault();
+                    alert('Veuillez sélectionner le type de compétition');
+                    return false;
+                }
+
+                if (!region) {
+                    e.preventDefault();
+                    alert('Veuillez sélectionner la région');
+                    return false;
+                }
+
+                if (!logo) {
+                    e.preventDefault();
+                    if (!confirm('Aucun logo n\'a été sélectionné. Voulez-vous continuer sans logo ?')) {
+                        return false;
+                    }
+                }
+
+                // Afficher un message de chargement
+                const submitBtn = form.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Création en cours...';
+                submitBtn.disabled = true;
+                
+                setTimeout(() => {
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }, 3000);
+            });
+        });
+    </script>
+}

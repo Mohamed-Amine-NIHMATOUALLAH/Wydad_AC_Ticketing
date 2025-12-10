@@ -1,0 +1,328 @@
+﻿@page
+@model AbonnementsModel
+@{
+    ViewData["Title"] = "ABONNEMENT 2025/2026 - WYDAD TICKETING";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/abonnements.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+}
+
+<!-- Hero Section -->
+<section id="hero">
+    <div class="container">
+        <h1>Abonnement @(Model.ActiveSeason?.Name ?? "2025-2026")</h1>
+        <p>Réservez votre place pour tous les matchs à domicile et profitez de remises allant jusqu'à 40% sur l'offre annuelle.</p>
+
+        @if (!Model.IsLoggedIn)
+        {
+            <div class="alert alert-warning mt-3" style="max-width: 600px; margin: 0 auto; background-color: #fff3cd; border-color: #ffeaa7; color: #856404;">
+                <i class="fas fa-info-circle"></i> Vous devez être connecté pour commander un abonnement.
+                <a asp-page="/Login" class="btn btn-sm btn-light ms-2" style="background-color: var(--wac-red); color: white; border: none;">Se connecter</a>
+            </div>
+        }
+        else
+        {
+            <div class="cta-buttons">
+                <a href="#offers-section" class="btn btn-main">Voir les offres</a>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Messages de succès/erreur -->
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="container mt-3">
+        <div class="alert alert-success alert-dismissible fade show" role="alert" style="max-width: 800px; margin: 0 auto;">
+            <i class="fas fa-check-circle"></i> @Model.SuccessMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="container mt-3">
+        <div class="alert alert-danger alert-dismissible fade show" role="alert" style="max-width: 800px; margin: 0 auto;">
+            <i class="fas fa-exclamation-triangle"></i> @Model.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+}
+
+<!-- Mes Abonnements Actifs -->
+@if (Model.IsLoggedIn && Model.UserSubscriptions != null && Model.UserSubscriptions.Any(s => s.Status == "Active"))
+{
+    <section style="background-color: #f8f9fa; padding: 40px 0;">
+        <div class="container">
+            <h2 style="color: #28a745; margin-bottom: 30px;">
+                <i class="fas fa-id-card"></i> Mes Abonnements
+            </h2>
+            <div class="row" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 30px;">
+                @foreach (var sub in Model.UserSubscriptions.Where(s => s.Status == "Active"))
+                {
+                    <div class="col-md-6 col-lg-4" style="width: 100%; max-width: 350px; flex: 0 0 auto;">
+                        <div class="offer-card" style="border: 2px solid #28a745;">
+                            <div class="offer-card-content">
+                                <div class="offer-card-header">
+                                    <h3>@sub.SubscriptionType.Name</h3>
+                                    <div class="offer-card-price">@sub.Price.ToString("N0") MAD</div>
+                                </div>
+                                <ul class="offer-benefits">
+                                    <li><strong>Saison:</strong> @sub.Season.Name</li>
+                                    <li><strong>Numéro de carte:</strong> <code style="background: #f0f0f0; padding: 2px 6px; border-radius: 3px;">@sub.CardNumber</code></li>
+                                    <li><strong>Date d'achat:</strong> @sub.PurchaseDate.ToString("dd/MM/yyyy")</li>
+                                    <li><strong>Expire le:</strong> @sub.ExpiryDate?.ToString("dd/MM/yyyy")</li>
+                                </ul>
+                                <span style="display: inline-block; background: #28a745; color: white; padding: 8px 16px; border-radius: 20px; font-weight: 600; width: 100%; text-align: center;">
+                                    ✓ Abonnement Actif
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Offers Section -->
+<section id="offers-section">
+    <div class="container">
+        <h2>Choisissez votre carte !</h2>
+
+        <div class="category-selector">
+            <button class="category-btn active" data-target="pelouse">PELOUSE</button>
+            <button class="category-btn" data-target="tribune">TRIBUNE</button>
+            <button class="category-btn" data-target="premium">PREMIUM</button>
+            <button class="category-btn premium" data-target="vip">VIP</button>
+            <button class="category-btn premium" data-target="vvip">VVIP</button>
+        </div>
+
+        <div class="row" id="offer-display-area">
+            @foreach (var offer in Model.Offers)
+            {
+                string categoryClass = offer.Category.ToLower();
+                string cardClass = offer.Category == "PREMIUM" || offer.Category == "VIP" || offer.Category == "VVIP" ? "premium" : "";
+
+                <div class="col-md-6 col-lg-4 col-offer-card @categoryClass" style="white:100px">
+                    <div class="offer-card @cardClass">
+                        <img src="~/images/@offer.ImagePath" alt="@offer.Name" class="offer-card-image">
+                        <div class="offer-card-content">
+                            <div class="offer-card-header">
+                                <h3>@offer.Name</h3>
+                                <div class="offer-card-price">@offer.Price.ToString("N0") MAD</div>
+                            </div>
+                            <ul class="offer-benefits">
+                                @foreach (var benefit in offer.Benefits)
+                                {
+                                    <li>@benefit</li>
+                                }
+                            </ul>
+
+                            @if (Model.IsLoggedIn)
+                            {
+                                @if (Model.UserSubscriptions != null && Model.UserSubscriptions.Any(s => s.SeasonId == offer.SeasonId && s.Status == "Active"))
+                                {
+                                    <button type="button" class="btn btn-secondary" disabled style="width: 100%; opacity: 0.6; cursor: not-allowed; padding: 15px; background-color: #6c757d; border: none;">
+                                        Déjà abonné cette saison
+                                    </button>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-page-handler="Order" style="width: 100%; margin-top: auto;">
+                                        <input type="hidden" name="typeId" value="@offer.TypeId" />
+                                        <input type="hidden" name="price" value="@offer.Price" />
+                                        <button type="submit" class="btn btn-main" style="width: 100%;">
+                                            Je Commande
+                                        </button>
+                                    </form>
+                                }
+                            }
+                            else
+                            {
+                                <a asp-page="/Login" class="btn btn-main" style="width: 100%; display: block; margin-top: auto;">
+                                    Je Commande
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Savings Section -->
+<section id="savings">
+    <div class="container">
+        <h2>Comparez et économisez !</h2>
+        <div style="overflow-x:auto;">
+            <table class="savings-table">
+                <thead>
+                    <tr>
+                        <th>CATÉGORIE</th>
+                        <th>ZONE</th>
+                        <th>TARIF ABONNEMENT</th>
+                        <th>TARIF POUR 19 MATCHS</th>
+                        <th>ÉCONOMIE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td rowspan="2" class="scope">PELOUSE</td>
+                        <td>ZONE 4</td>
+                        <td>700 MAD</td>
+                        <td>1 140 MAD</td>
+                        <td class="highlight">-440 MAD</td>
+                    </tr>
+                    <tr>
+                        <td>ZONE 6</td>
+                        <td>700 MAD</td>
+                        <td>1 140 MAD</td>
+                        <td class="highlight">-440 MAD</td>
+                    </tr>
+                    <tr>
+                        <td class="scope">TRIBUNE</td>
+                        <td>ZONE 2</td>
+                        <td>2 000 MAD</td>
+                        <td>2 850 MAD</td>
+                        <td class="highlight">-850 MAD</td>
+                    </tr>
+                    <tr>
+                        <td class="scope">VIP</td>
+                        <td>VIP</td>
+                        <td>5 000 MAD</td>
+                        <td>6 650 MAD</td>
+                        <td class="highlight">-1 650 MAD</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2" class="scope">VVIP</td>
+                        <td>VVIP</td>
+                        <td>25 000 MAD</td>
+                        <td>38 000 MAD</td>
+                        <td class="highlight">-13 000 MAD</td>
+                    </tr>
+                    <tr>
+                        <td>VVIP AVEC PARKING</td>
+                        <td>35 000 MAD</td>
+                        <td>48 000 MAD</td>
+                        <td class="highlight">-13 000 MAD</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="savings-note">
+            * Tarif calculé pour 19 matchs. Sur la base de 15 matchs de Botola à domicile, un match de phase éliminatoire de la coupe de la CAF et 3 matchs de phase de groupes de la même coupe.
+        </p>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section id="faq">
+    <div class="container">
+        <h2>Vos questions, nos réponses</h2>
+        <div class="faq-container accordion" id="faqAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqHeading1">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse1" aria-expanded="false" aria-controls="faqCollapse1">
+                        Quels sont les matchs inclus dans l'abonnement ?
+                    </button>
+                </h2>
+                <div id="faqCollapse1" class="accordion-collapse collapse" aria-labelledby="faqHeading1" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        L'abonnement 2025/2026 couvre tous les matchs de la Botola Pro joués à domicile. Il inclut également les matchs de la phase de poules de la coupe de la CAF.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqHeading2">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse2" aria-expanded="false" aria-controls="faqCollapse2">
+                        Puis-je prêter ma carte d'abonnement ?
+                    </button>
+                </h2>
+                <div id="faqCollapse2" class="accordion-collapse collapse" aria-labelledby="faqHeading2" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Non, la carte d'abonnement est strictement personnelle et nominative. Elle est dotée d'une photo et d'un nom qui seront vérifiés à l'entrée du stade. Toute utilisation frauduleuse pourra entraîner sa confiscation.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faqHeading3">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse3" aria-expanded="false" aria-controls="faqCollapse3">
+                        Comment récupérer ma carte physique ?
+                    </button>
+                </h2>
+                <div id="faqCollapse3" class="accordion-collapse collapse" aria-labelledby="faqHeading3" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Après votre achat en ligne, vous recevrez un email avec un voucher. Vous pourrez ensuite récupérer votre carte physique aux guichets du club sur présentation de ce voucher et d'une pièce d'identité, selon le calendrier qui sera communiqué ultérieurement.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const buttons = document.querySelectorAll('.category-btn');
+        const cards = document.querySelectorAll('#offer-display-area .col-offer-card');
+
+        // Fonction pour afficher les cartes d'une catégorie
+        function showCategory(target) {
+            // Cacher toutes les cartes
+            cards.forEach(card => {
+                card.style.display = 'none';
+            });
+
+            // Afficher les cartes de la catégorie sélectionnée
+            const targetCards = document.querySelectorAll('.col-offer-card.' + target);
+            targetCards.forEach(card => {
+                card.style.display = 'block';
+            });
+
+            // Si VVIP est sélectionné, afficher aussi VVIP+Parking
+            if (target === 'vvip') {
+                const vvipParkingCards = document.querySelectorAll('.col-offer-card.vvip');
+                vvipParkingCards.forEach(card => {
+                    if (card.querySelector('h3').textContent.includes('Parking')) {
+                        card.style.display = 'block';
+                    }
+                });
+            }
+        }
+
+        // Afficher la première catégorie par défaut
+        if (buttons.length > 0) {
+            const firstTarget = buttons[0].getAttribute('data-target');
+            showCategory(firstTarget);
+        }
+
+        // Gestion des clics sur les boutons de catégorie
+        buttons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Retirer la classe active de tous les boutons
+                buttons.forEach(b => b.classList.remove('active'));
+
+                // Ajouter la classe active au bouton cliqué
+                this.classList.add('active');
+
+                // Afficher la catégorie correspondante
+                const target = this.getAttribute('data-target');
+                showCategory(target);
+            });
+        });
+
+        // S'assurer que toutes les cartes VVIP sont dans la catégorie vvip
+        document.querySelectorAll('.col-offer-card').forEach(card => {
+            if (card.classList.contains('vvip')) {
+                // C'est déjà bon
+            } else if (card.querySelector('h3') && card.querySelector('h3').textContent.includes('VVIP')) {
+                card.classList.add('vvip');
+            }
+        });
+    });
+</script>

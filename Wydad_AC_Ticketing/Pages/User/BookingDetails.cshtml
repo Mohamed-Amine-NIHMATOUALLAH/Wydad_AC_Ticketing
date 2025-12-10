@@ -1,0 +1,359 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.User.BookingDetailsModel
+@{
+    ViewData["Title"] = "Détails de Réservation - Wydad AC";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="~/css/BookingDetails.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+}
+
+<div class="container">
+    <!-- Navigation -->
+    <div class="nav-back">
+        <a href="/User/MyBookings" class="btn-back">
+            <i class="fas fa-arrow-left"></i>
+            Retour aux réservations
+        </a>
+    </div>
+
+    <!-- En-tête -->
+    <div class="header">
+        <h1 class="header-title">Détails de la Réservation</h1>
+        <p class="header-subtitle">Consultez le récapitulatif de votre commande</p>
+    </div>
+
+    <!-- Notification d'expiration -->
+    @if (Model.BookingDetail.IsExpired)
+    {
+        <div class="alert">
+            <i class="fas fa-exclamation-triangle alert-icon"></i>
+            <div>
+                <strong>Réservation expirée</strong><br />
+                Le délai de paiement de 48 heures est dépassé.
+            </div>
+        </div>
+    }
+
+    <!-- Carte État de Réservation -->
+    <div class="card status-card">
+        <div class="card-body">
+            <div class="status-header">
+                <div class="booking-ref">
+                    <i class="fas fa-receipt"></i>
+                    @Model.BookingDetail.BookingReference
+                </div>
+                <span class="status-badge status-@Model.BookingDetail.Status.ToLower()">
+                    @if (Model.BookingDetail.Status == "Paid")
+                    {
+                        <i class="fas fa-check-circle"></i>
+                    }
+                    else if (Model.BookingDetail.Status == "Pending")
+                    {
+                        <i class="fas fa-clock"></i>
+                    }
+                    else if (Model.BookingDetail.Status == "Cancelled")
+                    {
+                        <i class="fas fa-times-circle"></i>
+                    }
+                    @Model.BookingDetail.StatusText
+                </span>
+            </div>
+
+            <div class="status-info">
+                <div class="info-item">
+                    <div class="info-label">Date de Réservation</div>
+                    <div class="info-value">@Model.BookingDetail.BookingDate.ToString("dd/MM/yyyy HH:mm")</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Nombre de Billets</div>
+                    <div class="info-value">@Model.BookingDetail.TotalTickets</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Montant Total</div>
+                    <div class="info-value">@Model.BookingDetail.TotalPrice.ToString("F2") DH</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Statut</div>
+                    <div class="info-value">@Model.BookingDetail.StatusText</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carte du Match -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-futbol"></i>
+                Informations du Match
+            </h2>
+        </div>
+        <div class="card-body">
+            <div class="match-teams">
+                <div class="team">
+                    <div class="team-logo-container">
+                        @if (Model.BookingDetail.HomeTeamLogo != null)
+                        {
+                            <img src="data:image/png;base64,@Convert.ToBase64String(Model.BookingDetail.HomeTeamLogo)"
+                                 alt="@Model.BookingDetail.HomeTeamName" class="team-logo" />
+                        }
+                        else
+                        {
+                            <i class="fas fa-shield-alt team-logo" style="font-size: 2.5rem; color: #fff;"></i>
+                        }
+                    </div>
+                    <div class="team-name">@Model.BookingDetail.HomeTeamName</div>
+                    <div class="team-short">@Model.BookingDetail.HomeTeamShort</div>
+                </div>
+
+                <div class="vs-container">
+                    <div class="vs-badge">VS</div>
+                    <div class="vs-text">Confrontation</div>
+                </div>
+
+                <div class="team">
+                    <div class="team-logo-container">
+                        @if (Model.BookingDetail.VisitorTeamLogo != null)
+                        {
+                            <img src="data:image/png;base64,@Convert.ToBase64String(Model.BookingDetail.VisitorTeamLogo)"
+                                 alt="@Model.BookingDetail.VisitorTeamName" class="team-logo" />
+                        }
+                        else
+                        {
+                            <i class="fas fa-shield-alt team-logo" style="font-size: 2.5rem; color: #fff;"></i>
+                        }
+                    </div>
+                    <div class="team-name">@Model.BookingDetail.VisitorTeamName</div>
+                    <div class="team-short">@Model.BookingDetail.VisitorTeamShort</div>
+                </div>
+            </div>
+
+            <div class="match-info">
+                <div class="match-detail">
+                    <div class="detail-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="detail-content">
+                        <div class="detail-label">Compétition</div>
+                        <div class="detail-value">@Model.BookingDetail.CompetitionName</div>
+                    </div>
+                </div>
+
+                <div class="match-detail">
+                    <div class="detail-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="detail-content">
+                        <div class="detail-label">Date du Match</div>
+                        <div class="detail-value">
+                            @Model.BookingDetail.MatchDateTime.ToString("dd MMMM yyyy", new System.Globalization.CultureInfo("fr-FR"))
+                        </div>
+                    </div>
+                </div>
+
+                <div class="match-detail">
+                    <div class="detail-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="detail-content">
+                        <div class="detail-label">Heure de Début</div>
+                        <div class="detail-value">@Model.BookingDetail.MatchDateTime.ToString("HH:mm")</div>
+                    </div>
+                </div>
+
+                <div class="match-detail">
+                    <div class="detail-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="detail-content">
+                        <div class="detail-label">Stade</div>
+                        <div class="detail-value">@Model.BookingDetail.MatchLocation</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carte des Billets -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-ticket-alt"></i>
+                Vos Billets (@Model.BookingDetail.TotalTickets)
+            </h2>
+        </div>
+        <div class="card-body">
+            <div class="tickets-grid">
+                @foreach (var ticket in Model.BookingDetail.Tickets)
+                {
+                    <div class="ticket">
+                        <div class="ticket-header">
+                            <div class="ticket-ref">
+                                <i class="fas fa-qrcode"></i>
+                                @ticket.Reference
+                            </div>
+                            @if (ticket.Status == "Active")
+                            {
+                                <span class="ticket-Active" style="color:#1a6534;">@ticket.Status</span>
+                            }
+                            else{
+                            <span class="ticket-status">@ticket.Status</span>}
+                        </div>
+
+                        <div class="ticket-details">
+                            <div class="ticket-row">
+                                <span class="ticket-label">Zone:</span>
+                                <span class="ticket-value">@ticket.ZoneName</span>
+                            </div>
+                            <div class="ticket-row">
+                                <span class="ticket-label">Type:</span>
+                                <span class="ticket-value">@ticket.ZoneType</span>
+                            </div>
+                            <div class="ticket-row">
+                                <span class="ticket-label">Capacité:</span>
+                                <span class="ticket-value">@ticket.ZoneCapacity places</span>
+                            </div>
+                            <div class="ticket-row">
+                                <span class="ticket-label">Réservé le:</span>
+                                <span class="ticket-value">@ticket.ReservationDate.ToString("dd/MM/yyyy HH:mm")</span>
+                            </div>
+                        </div>
+
+                        <div class="ticket-price">
+                            @ticket.Price.ToString("F2") DH
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Carte Récapitulatif -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-file-invoice-dollar"></i>
+                Récapitulatif de la Réservation
+            </h2>
+        </div>
+        <div class="card-body">
+            <div class="summary-items">
+                <div class="summary-item">
+                    <span class="summary-label">Référence:</span>
+                    <span class="summary-value">@Model.BookingDetail.BookingReference</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Date de Réservation:</span>
+                    <span class="summary-value">@Model.BookingDetail.BookingDate.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Nombre de Billets:</span>
+                    <span class="summary-value">@Model.BookingDetail.TotalTickets</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Total:</span>
+                    <span class="summary-value">@Model.BookingDetail.TotalPrice.ToString("F2") DH</span>
+                </div>
+            </div>
+
+            <div class="actions">
+                @if (Model.BookingDetail.CanDownload)
+                {
+                    <a href="/User/DownloadTickets?bookingId=@Model.BookingDetail.BookingId" class="btn btn-primary">
+                        <i class="fas fa-download"></i>
+                        Télécharger les Billets
+                    </a>
+                }
+                else if (Model.BookingDetail.Status == "Pending")
+                {
+                    <button class="btn btn-disabled" disabled>
+                        <i class="fas fa-lock"></i>
+                        Billets non disponibles
+                    </button>
+                }
+
+                <a href="/User/MyBookings" class="btn btn-secondary">
+                    <i class="fas fa-list"></i>
+                    Mes Réservations
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informations Utilisateur -->
+    @if (Model.CurrentUser != null)
+    {
+        <div class="card user-info">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <i class="fas fa-user-circle"></i>
+                    Informations du Réservataire
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="user-grid">
+                    <div class="user-item">
+                        <div class="user-label">Nom Complet</div>
+                        <div class="user-value">@Model.CurrentUser.Prenom @Model.CurrentUser.Nom</div>
+                    </div>
+                    <div class="user-item">
+                        <div class="user-label">Email</div>
+                        <div class="user-value">@Model.CurrentUser.Email</div>
+                    </div>
+                    <div class="user-item">
+                        <div class="user-label">CIN</div>
+                        <div class="user-value">@Model.CurrentUser.CIN</div>
+                    </div>
+                    <div class="user-item">
+                        <div class="user-label">Téléphone</div>
+                        <div class="user-value">@Model.CurrentUser.Telephone</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Animation au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            // Effet sur les cartes
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+
+            // Effet sur les tickets
+            const tickets = document.querySelectorAll('.ticket');
+            tickets.forEach(ticket => {
+                ticket.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px)';
+                });
+
+                ticket.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+
+            // Confirmation avant téléchargement
+            const downloadBtn = document.querySelector('.btn-primary');
+            if (downloadBtn) {
+                downloadBtn.addEventListener('click', function(e) {
+                    if (!confirm('Êtes-vous sûr de vouloir télécharger les billets ?')) {
+                        e.preventDefault();
+                    }
+                });
+            }
+
+            // Animation des badges de statut
+            const statusBadge = document.querySelector('.status-badge');
+            if (statusBadge && statusBadge.classList.contains('paid')) {
+                statusBadge.style.animation = 'pulse 2s infinite';
+            }
+        });
+    </script>
+}

@@ -1,0 +1,92 @@
+﻿
+@page
+@model Wydad_AC_Ticketing.Pages.User.PaymentCancelModel
+@{
+    ViewData["Title"] = "Paiement Annulé";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        .cancel-container {
+            max-width: 600px;
+            margin: 100px auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .cancel-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 50px;
+        }
+
+        .cancel-icon {
+            width: 80px;
+            height: 80px;
+            background: #ffc107;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+        }
+
+        .cancel-icon i {
+            font-size: 40px;
+            color: white;
+        }
+
+        h1 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-block;
+            margin: 10px;
+        }
+
+        .btn-primary {
+            background: #e60026;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+    </style>
+}
+
+<div class="cancel-container">
+    <div class="cancel-card">
+        <div class="cancel-icon">
+            <i class="fas fa-times"></i>
+        </div>
+
+        <h1>Paiement Annulé</h1>
+        <p class="message">
+            Vous avez annulé le paiement. Votre réservation n'a pas été confirmée.
+        </p>
+
+        <div style="margin-top: 30px;">
+            <a href="/User/Reservation?matchId=@ViewData["MatchId"]&userId=@ViewData["UserId"]" class="btn btn-primary">
+                <i class="fas fa-redo"></i> Réessayer
+            </a>
+            <a href="/User/UserListeMatch" class="btn btn-secondary">
+                <i class="fas fa-home"></i> Retour aux matchs
+            </a>
+        </div>
+    </div>
+</div>

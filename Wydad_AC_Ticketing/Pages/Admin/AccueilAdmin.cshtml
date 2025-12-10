@@ -1,0 +1,638 @@
+﻿@page
+@using Wydad_AC_Ticketing.Services
+@using static Wydad_AC_Ticketing.Services.CountryService
+@model Wydad_AC_Ticketing.Pages.Admin.AccueilAdminModel
+@{
+    ViewData["Title"] = "Gestion des Données";
+    Layout = "_AdminLayout";
+}
+
+@{
+    var competitions = Model.Competitions;
+    var teams = Model.Teams;
+    var zones = Model.Zones;
+    List<CountryInfo> countryInfos = CountryService.GetAllCountries();
+}
+
+@section Styles {
+    <style>
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--admin-text);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title i {
+            color: var(--admin-primary);
+        }
+
+        .stats-badge {
+            background: var(--admin-primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .data-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+            border-bottom: 2px solid var(--admin-border);
+            padding-bottom: 4px;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--admin-text-light);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--admin-primary);
+        }
+
+        .tab-btn.active {
+            color: var(--admin-primary);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--admin-primary);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 14px;
+        }
+
+        .btn-edit {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--admin-primary);
+        }
+
+        .btn-edit:hover {
+            background: var(--admin-primary);
+            color: white;
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--admin-danger);
+        }
+
+        .btn-delete:hover {
+            background: var(--admin-danger);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--admin-text-light);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: var(--admin-border);
+        }
+
+        .flag-cell {
+            font-size: 20px;
+            text-align: center;
+        }
+
+        .logo-cell img {
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .no-logo {
+            color: var(--admin-text-light);
+            font-size: 12px;
+            font-style: italic;
+        }
+
+       
+
+        .quick-add-section {
+            background: var(--admin-card);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: var(--admin-shadow);
+        }
+
+        .quick-add-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--admin-text);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quick-add-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .quick-add-card {
+            background: #f8fafc;
+            border: 2px dashed var(--admin-border);
+            border-radius: 8px;
+            padding: 20px;
+            text-decoration: none;
+            color: var(--admin-text);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .quick-add-card:hover {
+            border-color: var(--admin-primary);
+            background: rgba(59, 130, 246, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .quick-add-icon {
+            font-size: 24px;
+            color: var(--admin-primary);
+            margin-bottom: 12px;
+        }
+
+        .quick-add-label {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .quick-add-desc {
+            font-size: 12px;
+            color: var(--admin-text-light);
+        }
+
+        .category-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-competition {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--admin-primary);
+        }
+
+        .badge-team {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--admin-success);
+        }
+
+        .badge-zone {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--admin-warning);
+        }
+    </style>
+}
+
+<div class="section-header">
+    <h1 class="section-title">
+        <i class="fas fa-database"></i>
+        Gestion des Données
+    </h1>
+    <div class="stats-badge">
+        Total: @(competitions.Count + teams.Count + zones.Count)
+    </div>
+</div>
+
+<!-- Quick Add Section -->
+<div class="quick-add-section">
+    <h3 class="quick-add-title">
+        <i class="fas fa-plus-circle"></i>
+        Ajouter rapidement
+    </h3>
+    <div class="quick-add-grid">
+        <a asp-page="/Admin/AddCompetition" class="quick-add-card">
+            <div class="quick-add-icon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <div class="quick-add-label">Compétition</div>
+            <div class="quick-add-desc">Nouvelle compétition</div>
+        </a>
+        
+        <a asp-page="/Admin/AddTeam" class="quick-add-card">
+            <div class="quick-add-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="quick-add-label">Équipe</div>
+            <div class="quick-add-desc">Nouvelle équipe</div>
+        </a>
+        
+        <a asp-page="/Admin/AddZone" class="quick-add-card">
+            <div class="quick-add-icon">
+                <i class="fas fa-map-marked-alt"></i>
+            </div>
+            <div class="quick-add-label">Zone</div>
+            <div class="quick-add-desc">Nouvelle zone du stade</div>
+        </a>
+    </div>
+</div>
+
+<!-- Tabs Navigation -->
+<div class="data-tabs" id="dataTabs">
+    <button class="tab-btn active" data-tab="competitions">
+        <i class="fas fa-trophy"></i>
+        Compétitions <span class="stats-badge" style="font-size: 12px; margin-left: 8px;">@competitions.Count</span>
+    </button>
+    <button class="tab-btn" data-tab="teams">
+        <i class="fas fa-users"></i>
+        Équipes <span class="stats-badge" style="font-size: 12px; margin-left: 8px;">@teams.Count</span>
+    </button>
+    <button class="tab-btn" data-tab="zones">
+        <i class="fas fa-map-marked-alt"></i>
+        Zones <span class="stats-badge" style="font-size: 12px; margin-left: 8px;">@zones.Count</span>
+    </button>
+</div>
+
+<!-- Tab Contents -->
+<div class="tab-content active" id="competitions">
+    <div class="admin-table-container">
+        <div class="table-header">
+            <h2 class="table-title">Compétitions</h2>
+            <div class="table-actions">
+                <a asp-page="/Admin/AddCompetition" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Ajouter
+                </a>
+            </div>
+        </div>
+
+        @if (competitions.Any())
+        {
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th width="80">Logo</th>
+                        <th>Nom</th>
+                        <th width="120">Type</th>
+                        <th width="120">Région</th>
+                        <th width="150">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var competition in competitions)
+                    {
+                        <tr>
+                            <td class="logo-cell">
+                                @if (competition.logo is byte[] logoBytes && logoBytes.Length > 0)
+                                {
+                                    var mime = (logoBytes[0] == 0xFF && logoBytes[1] == 0xD8) ? "image/jpeg" : "image/png";
+                                    <img src="data:@mime;base64,@Convert.ToBase64String(logoBytes)" 
+                                         style="width: 60px; height: 60px;" 
+                                         alt="@competition.name" />
+                                }
+                                else
+                                {
+                                    <span class="no-logo">Pas de logo</span>
+                                }
+                            </td>
+                            <td>
+                                <strong>@competition.name</strong>
+                            </td>
+                            <td>
+                                <span class="badge badge-competition">@competition.type</span>
+                            </td>
+                            <td>@competition.region</td>
+                            <td class="actions-cell">
+                                <div class="card-actions">
+                                    <form method="post" style="display: inline;">
+                                        <input type="hidden" name="Input.competitionId" value="@competition.id" />
+                                        <button type="submit" name="Input.Action" value="edit" 
+                                                class="btn-icon btn-edit" title="Modifier">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    </form>
+                                    <form method="post" style="display: inline;">
+                                        <input type="hidden" name="Input.competitionId" value="@competition.id" />
+                                        <button type="submit" name="Input.Action" value="delete" 
+                                                class="btn-icon btn-delete" title="Supprimer"
+                                                onclick="return confirm('Supprimer cette compétition ?')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-trophy"></i>
+                <h3>Aucune compétition</h3>
+                <p>Commencez par ajouter une compétition</p>
+                <a asp-page="/Admin/AddCompetition" class="btn btn-primary mt-3">
+                    <i class="fas fa-plus"></i> Ajouter une compétition
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="tab-content" id="teams">
+    <div class="admin-table-container">
+        <div class="table-header">
+            <h2 class="table-title">Équipes</h2>
+            <div class="table-actions">
+                <a asp-page="/Admin/AddTeam" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Ajouter
+                </a>
+            </div>
+        </div>
+
+        @if (teams.Any())
+        {
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th width="80">Logo</th>
+                        <th>Nom</th>
+                        <th width="100">Abréviation</th>
+                        <th width="120">Continent</th>
+                        <th width="80">Pays</th>
+                        <th width="120">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var team in teams)
+                    {
+                        var country = countryInfos?.FirstOrDefault(c => c.Name == team.Country);
+                        var emoji = country?.Emoji ?? "🏳️";
+                        
+                        <tr>
+                            <td class="logo-cell">
+                                @if (team.Logo != null && team.Logo.Length > 0)
+                                {
+                                    var mime = (team.Logo[0] == 0xFF && team.Logo[1] == 0xD8) ? "image/jpeg" : "image/png";
+                                    <img src="data:@mime;base64,@Convert.ToBase64String(team.Logo)" 
+                                         style="width: 60px; height: 60px;" 
+                                         alt="@team.Name" />
+                                }
+                                else
+                                {
+                                    <span class="no-logo">Pas de logo</span>
+                                }
+                            </td>
+                            <td>
+                                <strong>@team.Name</strong>
+                            </td>
+                            <td>
+                                <code style="background: #f0f0f0; padding: 4px 8px; border-radius: 4px; font-weight: bold;">
+                                    @team.ShortName
+                                </code>
+                            </td>
+                            <td>@team.Continent</td>
+                            <td class="flag-cell">@emoji</td>
+                            <td class="actions-cell">
+                                <form method="post" style="display: inline;">
+                                    <input type="hidden" name="Input.teamId" value="@team.Id" />
+                                    <button type="submit" name="Input.Action" value="deleteTeam" 
+                                            class="btn-icon btn-delete" title="Supprimer"
+                                            onclick="return confirm('Supprimer cette équipe ?')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-users"></i>
+                <h3>Aucune équipe</h3>
+                <p>Commencez par ajouter une équipe</p>
+                <a asp-page="/Admin/AddTeam" class="btn btn-primary mt-3">
+                    <i class="fas fa-plus"></i> Ajouter une équipe
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="tab-content" id="zones">
+    <div class="admin-table-container">
+        <div class="table-header">
+            <h2 class="table-title">Zones du Stade</h2>
+            <div class="table-actions">
+                <a asp-page="/Admin/AddZone" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Ajouter
+                </a>
+            </div>
+        </div>
+
+        @if (zones.Any())
+        {
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th width="120">Type</th>
+                        <th width="120">Capacité</th>
+                        <th width="150">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var zone in zones)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@zone.Name</strong>
+                            </td>
+                            <td>
+                                <span class="badge badge-zone">@zone.type</span>
+                            </td>
+                            <td>
+                                <span style="font-weight: 600; color: var(--admin-primary);">
+                                    @zone.Capacity.ToString("N0") places
+                                </span>
+                            </td>
+                            <td class="actions-cell">
+                                <div class="card-actions">
+                                    <form method="post" style="display: inline;">
+                                        <input type="hidden" name="Input.zoneId" value="@zone.Id" />
+                                        <button type="submit" name="Input.Action" value="UpdateZone" 
+                                                class="btn-icon btn-edit" title="Modifier">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    </form>
+                                    <form method="post" style="display: inline;">
+                                        <input type="hidden" name="Input.zoneId" value="@zone.Id" />
+                                        <button type="submit" name="Input.Action" value="deleteZone" 
+                                                class="btn-icon btn-delete" title="Supprimer"
+                                                onclick="return confirm('Supprimer cette zone ?')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            
+            <!-- Stats des zones -->
+            <div style="padding: 20px; background: #f8fafc; border-top: 1px solid var(--admin-border);">
+                <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+                    <div>
+                        <strong>Capacité totale:</strong>
+                        <span style="color: var(--admin-primary); font-weight: 600; margin-left: 8px;">
+                            @zones.Sum(z => z.Capacity).ToString("N0") places
+                        </span>
+                    </div>
+                    <div>
+                        <strong>Types:</strong>
+                        <span style="color: var(--admin-text-light); margin-left: 8px;">
+                            @zones.Select(z => z.type).Distinct().Count() différents
+                        </span>
+                    </div>
+                    <div>
+                        <strong>Moyenne capacité:</strong>
+                        <span style="color: var(--admin-success); font-weight: 600; margin-left: 8px;">
+                            @((zones.Sum(z => z.Capacity) / zones.Count).ToString("N0")) places
+                        </span>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-map-marked-alt"></i>
+                <h3>Aucune zone</h3>
+                <p>Commencez par ajouter une zone du stade</p>
+                <a asp-page="/Admin/AddZone" class="btn btn-primary mt-3">
+                    <i class="fas fa-plus"></i> Ajouter une zone
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab functionality
+            const tabs = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Update tabs
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update content
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === tabId) {
+                            content.classList.add('active');
+                        }
+                    });
+                    
+                    // Save active tab in localStorage
+                    localStorage.setItem('adminActiveTab', tabId);
+                });
+            });
+            
+            // Restore active tab from localStorage
+            const savedTab = localStorage.getItem('adminActiveTab');
+            if (savedTab) {
+                const tabToActivate = document.querySelector(`[data-tab="${savedTab}"]`);
+                if (tabToActivate) {
+                    tabToActivate.click();
+                }
+            }
+            
+            // Confirmation for delete actions
+            const deleteForms = document.querySelectorAll('form button[name="Input.Action"][value*="delete"]');
+            deleteForms.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    if (!confirm('Êtes-vous sûr de vouloir supprimer cet élément ?')) {
+                        e.preventDefault();
+                    }
+                });
+            });
+            
+            // Search functionality
+            const searchInput = document.querySelector('.search-input');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    const activeTab = document.querySelector('.tab-content.active');
+                    
+                    if (activeTab) {
+                        const rows = activeTab.querySelectorAll('tbody tr');
+                        rows.forEach(row => {
+                            const text = row.textContent.toLowerCase();
+                            row.style.display = text.includes(searchTerm) ? '' : 'none';
+                        });
+                    }
+                });
+            }
+        });
+    </script>
+}

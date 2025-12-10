@@ -1,0 +1,258 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Dashboard Admin";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <style>
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .quick-action-card {
+            background: var(--admin-card);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: var(--admin-shadow);
+            text-decoration: none;
+            color: var(--admin-text);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .quick-action-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .quick-action-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+        
+        .quick-action-icon.match {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .quick-action-icon.subscription {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .quick-action-icon.team {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .quick-action-icon.zone {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        .quick-action-content h3 {
+            margin: 0 0 4px 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .quick-action-content p {
+            margin: 0;
+            font-size: 14px;
+            color: var(--admin-text-light);
+        }
+        
+        .recent-table {
+            min-height: 300px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--admin-text-light);
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: var(--admin-border);
+        }
+    </style>
+}
+
+<div class="stats-grid">
+    <div class="stat-card primary">
+        <div class="stat-icon">
+            <i class="fas fa-trophy"></i>
+        </div>
+        <div class="stat-value">@Model.Stats.TotalMatches</div>
+        <div class="stat-label">Matchs programmés</div>
+        <div class="stat-change positive">
+            <i class="fas fa-arrow-up"></i>
+            12% ce mois
+        </div>
+    </div>
+    
+    <div class="stat-card success">
+        <div class="stat-icon">
+            <i class="fas fa-id-card"></i>
+        </div>
+        <div class="stat-value">@Model.Stats.TotalSubscriptions</div>
+        <div class="stat-label">Abonnements actifs</div>
+        <div class="stat-change positive">
+            <i class="fas fa-arrow-up"></i>
+            8% ce mois
+        </div>
+    </div>
+    
+    <div class="stat-card warning">
+        <div class="stat-icon">
+            <i class="fas fa-users"></i>
+        </div>
+        <div class="stat-value">@Model.Stats.TotalUsers</div>
+        <div class="stat-label">Utilisateurs</div>
+        <div class="stat-change positive">
+            <i class="fas fa-arrow-up"></i>
+            5% ce mois
+        </div>
+    </div>
+    
+    <div class="stat-card danger">
+        <div class="stat-icon">
+            <i class="fas fa-money-bill-wave"></i>
+        </div>
+        <div class="stat-value">@Model.Stats.TotalRevenue.ToString("N0")</div>
+        <div class="stat-label">Revenus (MAD)</div>
+        <div class="stat-change positive">
+            <i class="fas fa-arrow-up"></i>
+            15% ce mois
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+    <a asp-page="/Admin/AddMatch" class="quick-action-card">
+        <div class="quick-action-icon match">
+            <i class="fas fa-plus"></i>
+        </div>
+        <div class="quick-action-content">
+            <h3>Ajouter un match</h3>
+            <p>Créer un nouveau match</p>
+        </div>
+    </a>
+    
+    <a asp-page="/Admin/AddTeam" class="quick-action-card">
+        <div class="quick-action-icon team">
+            <i class="fas fa-user-plus"></i>
+        </div>
+        <div class="quick-action-content">
+            <h3>Ajouter une équipe</h3>
+            <p>Nouvelle équipe</p>
+        </div>
+    </a>
+    
+    <a asp-page="/Admin/AllSubscriptions" class="quick-action-card">
+        <div class="quick-action-icon subscription">
+            <i class="fas fa-id-card"></i>
+        </div>
+        <div class="quick-action-content">
+            <h3>Gérer abonnements</h3>
+            <p>Voir tous les abonnements</p>
+        </div>
+    </a>
+    
+    <a asp-page="/Admin/AddZone" class="quick-action-card">
+        <div class="quick-action-icon zone">
+            <i class="fas fa-map-marker-alt"></i>
+        </div>
+        <div class="quick-action-content">
+            <h3>Ajouter une zone</h3>
+            <p>Nouvelle zone du stade</p>
+        </div>
+    </a>
+</div>
+
+<!-- Recent Matches -->
+<div class="admin-table-container recent-table">
+    <div class="table-header">
+        <h2 class="table-title">Matchs récents</h2>
+        <div class="table-actions">
+            <a asp-page="/Admin/ListeMatch" class="btn btn-secondary">Voir tous</a>
+        </div>
+    </div>
+    
+    @if (Model.RecentMatches.Any())
+    {
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Match</th>
+                    <th>Compétition</th>
+                    <th>Date</th>
+                    <th>Lieu</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var match in Model.RecentMatches)
+                {
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                @if (match.TeamHome?.Logo != null)
+                                {
+                                    <img src="data:image/jpeg;base64,@Convert.ToBase64String(match.TeamHome.Logo)" 
+                                         style="width: 30px; height: 30px; border-radius: 4px; object-fit: cover;">
+                                }
+                                <strong>@match.TeamHome?.ShortName</strong>
+                                <span>vs</span>
+                                <strong>@match.TeamVisitor?.ShortName</strong>
+                                @if (match.TeamVisitor?.Logo != null)
+                                {
+                                    <img src="data:image/jpeg;base64,@Convert.ToBase64String(match.TeamVisitor.Logo)" 
+                                         style="width: 30px; height: 30px; border-radius: 4px; object-fit: cover;">
+                                }
+                            </div>
+                        </td>
+                        <td>@match.Competition?.name</td>
+                        <td>@match.MatchDateTime.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@match.MatchLocation</td>
+                        <td class="actions-cell">
+                            <a asp-page="/Admin/EditMatch" asp-route-id="@match.Id" class="btn btn-sm btn-secondary">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-futbol"></i>
+            <h3>Aucun match programmé</h3>
+            <p>Commencez par ajouter un match</p>
+            <a asp-page="/Admin/AddMatch" class="btn btn-primary mt-3">Ajouter un match</a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-refresh stats every 60 seconds
+        setInterval(() => {
+            // You could implement AJAX refresh here
+        }, 60000);
+    </script>
+}

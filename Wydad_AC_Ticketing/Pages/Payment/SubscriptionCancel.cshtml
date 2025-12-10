@@ -1,0 +1,58 @@
+﻿
+@page
+@model Wydad_AC_Ticketing.Pages.Payment.SubscriptionCancelModel
+@{
+    ViewData["Title"] = "Paiement Annulé - Wydad AC";
+}
+
+<style>
+    .cancel-icon {
+        background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+    }
+
+    h1.cancel-title {
+        color: #ffc107;
+    }
+</style>
+
+<div class="success-container">
+    <div class="success-card">
+        <div class="success-icon cancel-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+
+        <h1 class="cancel-title" style="margin-bottom: 15px;">Paiement Annulé</h1>
+        <p style="color: #666; font-size: 1.1rem;">Votre abonnement reste en attente de paiement</p>
+
+        @if (Model.Subscription != null)
+        {
+            <div style="background: #fff3cd; color: #856404; padding: 20px; border-radius: 8px; margin: 30px 0;">
+                <i class="fas fa-info-circle"></i>
+                <p style="margin: 10px 0 0 0;">
+                    Le paiement a été annulé. Aucun montant n'a été débité. 
+                    Votre abonnement <strong>@Model.Subscription.CardNumber</strong> reste en attente de paiement.
+                </p>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Type d'abonnement</div>
+                    <div class="info-value">@Model.Subscription.SubscriptionType?.Name</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Montant</div>
+                    <div class="info-value">@Model.Subscription.Price.ToString("N2") MAD</div>
+                </div>
+            </div>
+        }
+
+        <div class="action-buttons">
+            <a href="/Payment/SubscriptionCheckout?subscriptionId=@Model.Subscription?.Id" class="btn-primary">
+                <i class="fas fa-redo"></i> Réessayer le paiement
+            </a>
+            <a href="/User/MyBookings" class="btn-primary" style="background: #6c757d;">
+                <i class="fas fa-arrow-left"></i> Retour à mes abonnements
+            </a>
+        </div>
+    </div>
+</div>

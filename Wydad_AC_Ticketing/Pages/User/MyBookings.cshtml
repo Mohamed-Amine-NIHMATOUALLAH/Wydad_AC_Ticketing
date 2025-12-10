@@ -1,0 +1,715 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.User.MyBookingsModel
+@{
+    ViewData["Title"] = "Mes Réservations & Abonnements - Wydad AC";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/mybookings.css" asp-append-version="true" />
+    <style>
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab-btn {
+            padding: 15px 30px;
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+            .tab-btn:hover {
+                color: #D20A0A;
+            }
+
+            .tab-btn.active {
+                color: #D20A0A;
+                border-bottom-color: #D20A0A;
+            }
+
+        .tab-content {
+            display: none;
+        }
+
+            .tab-content.active {
+                display: block;
+                animation: fadeIn 0.5s ease;
+            }
+
+        .subscription-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+            .subscription-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            }
+
+        .subscription-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #D20A0A 0%, #a80808 100%);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .subscription-header.premium {
+                background: linear-gradient(135deg, #D4AF37 0%, #b9952e 100%);
+            }
+
+        .subscription-body {
+            padding: 25px;
+        }
+
+        .card-number-display {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            text-align: center;
+            border: 2px dashed #D20A0A;
+            margin: 15px 0;
+        }
+        /* Styles existants... */
+
+        .download-card-instructions {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+            .download-card-instructions:hover {
+                background: linear-gradient(135deg, #138496 0%, #117a8b 100%);
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
+            }
+
+        .qr-code-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px dashed #D20A0A;
+        }
+
+        .instruction-note {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+            .instruction-note h5 {
+                color: #856404;
+                margin-bottom: 10px;
+            }
+
+            .instruction-note ul {
+                margin-bottom: 0;
+                padding-left: 20px;
+            }
+
+            .instruction-note li {
+                margin-bottom: 5px;
+            }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+            .btn-primary:hover {
+                background: linear-gradient(135deg, #138496 0%, #117a8b 100%);
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
+            }
+    </style>
+}
+
+<div class="bookings-container">
+    <!-- HEADER -->
+    <div class="page-header">
+        <h1><i class="fas fa-clipboard-list"></i> Mes Réservations & Abonnements</h1>
+        <p>Consultez et gérez vos billets et abonnements</p>
+    </div>
+
+    <!-- MESSAGES -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i>
+            <span>@TempData["Success"]</span>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>@TempData["Error"]</span>
+        </div>
+    }
+
+    <!-- ONGLETS -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('bookings')">
+            <i class="fas fa-ticket-alt"></i> Billets de Match (@Model.Bookings.Count)
+        </button>
+        <button class="tab-btn" onclick="switchTab('subscriptions')">
+            <i class="fas fa-id-card"></i> Abonnements (@Model.Subscriptions.Count)
+        </button>
+    </div>
+
+    <!-- CONTENU ONGLET BILLETS -->
+    <div id="bookings-tab" class="tab-content active">
+        <!-- FILTRES -->
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all" data-type="booking">
+                <i class="fas fa-list"></i>
+                <span>Tous les billets</span>
+            </button>
+            <button class="filter-btn" data-filter="Paid" data-type="booking">
+                <i class="fas fa-check-circle"></i>
+                <span>Payés</span>
+            </button>
+            <button class="filter-btn" data-filter="Pending" data-type="booking">
+                <i class="fas fa-clock"></i>
+                <span>En attente</span>
+            </button>
+            <button class="filter-btn" data-filter="Cancelled" data-type="booking">
+                <i class="fas fa-times-circle"></i>
+                <span>Annulés</span>
+            </button>
+        </div>
+
+        <!-- LISTE DES BILLETS -->
+        @if (Model.Bookings.Any())
+        {
+            <div id="bookingsList">
+                @foreach (var booking in Model.Bookings)
+                {
+                    <div class="booking-card" data-status="@booking.Status">
+                        <div class="booking-header">
+                            <div class="booking-ref">@booking.BookingReference</div>
+                            <span class="badge @booking.StatusBadgeClass">
+                                @if (booking.Status == "Paid")
+                                {
+                                    <i class="fas fa-check-circle"></i>
+                                }
+                                else if (booking.Status == "Pending")
+                                {
+                                    <i class="fas fa-clock"></i>
+                                }
+                                else if (booking.Status == "Cancelled")
+                                {
+                                    <i class="fas fa-times-circle"></i>
+                                }
+                                @booking.StatusText
+                            </span>
+                        </div>
+
+                        <div class="booking-body">
+                            @if (booking.IsExpired)
+                            {
+                                <div class="expired-notice">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <strong>Réservation expirée</strong> - Le délai de paiement de 48 heures est dépassé
+                                </div>
+                            }
+
+                            <div class="match-info">
+                                <div class="match-teams">
+                                    <h3>
+                                        @booking.HomeTeam
+                                        <span style="color: var(--wac-red); margin: 0 10px;">VS</span>
+                                        @booking.VisitorTeam
+                                    </h3>
+                                    <div class="match-details">
+                                        <div class="match-detail-item">
+                                            <i class="fas fa-trophy"></i>
+                                            <span>@booking.CompetitionName</span>
+                                        </div>
+                                        <div class="match-detail-item">
+                                            <i class="fas fa-calendar-alt"></i>
+                                            <span>@booking.MatchDateTime.ToString("dddd dd MMMM yyyy", new System.Globalization.CultureInfo("fr-FR"))</span>
+                                        </div>
+                                        <div class="match-detail-item">
+                                            <i class="fas fa-clock"></i>
+                                            <span>@booking.MatchDateTime.ToString("HH:mm")</span>
+                                        </div>
+                                        <div class="match-detail-item">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            <span>@booking.MatchLocation</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="booking-info">
+                                <div class="info-item">
+                                    <span class="info-label">Date de Réservation</span>
+                                    <span class="info-value">@booking.BookingDate.ToString("dd/MM/yyyy HH:mm")</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Nombre de Billets</span>
+                                    <span class="info-value">
+                                        <i class="fas fa-ticket-alt" style="color: var(--wac-red);"></i>
+                                        @booking.TotalTickets
+                                    </span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Montant Total</span>
+                                    <span class="info-value" style="color: var(--success-green);">
+                                        @booking.TotalPrice.ToString("F2") MAD
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="booking-actions">
+                                @if (booking.CanDownload)
+                                {
+                                    <a href="/User/DownloadTickets?bookingId=@booking.BookingId" class="btn btn-primary">
+                                        <i class="fas fa-download"></i>
+                                        <span>Télécharger Billets</span>
+                                    </a>
+                                }
+
+                                <a href="/User/BookingDetails?bookingId=@booking.BookingId" class="btn btn-secondary">
+                                    <i class="fas fa-eye"></i>
+                                    <span>Voir Détails</span>
+                                </a>
+
+                                @if (booking.CanCancel)
+                                {
+                                    <form method="post" asp-page-handler="CancelBooking" style="display: inline;">
+                                        <input type="hidden" name="bookingId" value="@booking.BookingId" />
+                                        <button type="submit" class="btn btn-danger"
+                                                onclick="return confirm('⚠️ Êtes-vous sûr de vouloir annuler cette réservation ?')">
+                                            <i class="fas fa-ban"></i>
+                                            <span>Annuler</span>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-ticket-alt"></i>
+                <h3>Aucun Billet</h3>
+                <p>Vous n'avez pas encore réservé de billets pour les matchs</p>
+                <a href="/User/UserListeMatch" class="btn btn-primary">
+                    <i class="fas fa-search"></i>
+                    <span>Découvrir les Matchs</span>
+                </a>
+            </div>
+        }
+    </div>
+
+    <!-- CONTENU ONGLET ABONNEMENTS -->
+    <div id="subscriptions-tab" class="tab-content">
+        <!-- FILTRES -->
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all" data-type="subscription">
+                <i class="fas fa-list"></i>
+                <span>Tous les abonnements</span>
+            </button>
+            <button class="filter-btn" data-filter="Active" data-type="subscription">
+                <i class="fas fa-check-circle"></i>
+                <span>Actifs</span>
+            </button>
+            <button class="filter-btn" data-filter="Pending" data-type="subscription">
+                <i class="fas fa-clock"></i>
+                <span>En attente</span>
+            </button>
+            <button class="filter-btn" data-filter="Cancelled" data-type="subscription">
+                <i class="fas fa-times-circle"></i>
+                <span>Annulés</span>
+            </button>
+        </div>
+
+        <!-- LISTE DES ABONNEMENTS -->
+        @if (Model.Subscriptions.Any())
+        {
+            <div id="subscriptionsList">
+                @foreach (var sub in Model.Subscriptions)
+                {
+                    string headerClass = (sub.Category == "PREMIUM" || sub.Category == "VIP" || sub.Category == "VVIP") ? "premium" : "";
+
+                    <div class="subscription-card" data-status="@sub.Status">
+                        <div class="subscription-header @headerClass">
+                            <div>
+                                <h3 style="margin: 0;">@sub.TypeName</h3>
+                                <small>@sub.SeasonName</small>
+                            </div>
+                            <span class="badge @sub.StatusBadgeClass" style="background: rgba(255,255,255,0.3);">
+                                @sub.StatusText
+                            </span>
+                        </div>
+
+                        <div class="subscription-body">
+                            @if (sub.IsExpired)
+                            {
+                                <div class="expired-notice">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <strong>Délai de paiement expiré</strong> - Cette commande a été annulée
+                                </div>
+                            }
+
+                            <div class="info-item">
+                                <span class="info-label">Référence</span>
+                                <span class="info-value">@sub.SubscriptionReference</span>
+                            </div>
+
+                            @if (sub.Status == "Active")
+                            {
+                                <div class="card-number-display">
+                                    <i class="fas fa-id-card"></i> @sub.CardNumber
+                                </div>
+                            }
+
+                            <div class="booking-info">
+                                <div class="info-item">
+                                    <span class="info-label">
+                                        <i class="fas fa-calendar-plus" style="color: #D20A0A;"></i> Date de commande
+                                    </span>
+                                    <span class="info-value">@sub.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                                </div>
+
+                                @if (sub.Status == "Active")
+                                {
+                                    <div class="info-item">
+                                        <span class="info-label">
+                                            <i class="fas fa-calendar-check" style="color: #28a745;"></i> Date d'activation
+                                        </span>
+                                        <span class="info-value">@sub.PurchaseDate.ToString("dd/MM/yyyy HH:mm")</span>
+                                    </div>
+
+                                    <div class="info-item">
+                                        <span class="info-label">
+                                            <i class="fas fa-calendar-times" style="color: #ffc107;"></i> Date d'expiration
+                                        </span>
+                                        <span class="info-value">
+                                            @if (sub.ExpiryDate.HasValue)
+                                            {
+                                                @sub.ExpiryDate.Value.ToString("dd/MM/yyyy")
+                                            }
+                                            else
+                                            {
+                                                <text>N/A</text>
+                                            }
+                                        </span>
+                                    </div>
+                                }
+
+                                <div class="info-item">
+                                    <span class="info-label">
+                                        <i class="fas fa-tag" style="color: #17a2b8;"></i> Catégorie
+                                    </span>
+                                    <span class="badge" style="background: @GetCategoryColor(sub.Category); color: white; padding: 5px 12px;">
+                                        @sub.Category
+                                    </span>
+                                </div>
+
+                                <div class="info-item">
+                                    <span class="info-label">
+                                        <i class="fas fa-money-bill-wave" style="color: #28a745;"></i> Prix
+                                    </span>
+                                    <span class="info-value" style="font-size: 1.2rem; font-weight: bold; color: #28a745;">
+                                        @sub.Price.ToString("N2") MAD
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="booking-actions" style="margin-top: 20px;">
+                                @if (sub.CanPay)
+                                {
+                                    <form method="post" asp-page-handler="PaySubscription" style="display: inline;">
+                                        <input type="hidden" name="subscriptionId" value="@sub.SubscriptionId" />
+                                        <button type="submit" class="btn btn-warning">
+                                            <i class="fas fa-credit-card"></i> Procéder au Paiement
+                                        </button>
+                                    </form>
+                                }
+
+                                @if (sub.CanDownload)
+                                {
+                                    <!-- Bouton de téléchargement PDF -->
+                                    <a asp-page="MyBookings"
+                                       asp-page-handler="DownloadGuichetFile"
+                                       asp-route-subscriptionId="@sub.SubscriptionId"
+                                       class="btn btn-primary">
+                                        <i class="fas fa-file-pdf"></i>
+                                        <span>Télécharger Fiche Guichet</span>
+                                    </a>
+                                }
+
+                                @if (sub.CanCancel)
+                                {
+                                    <form method="post" asp-page-handler="CancelSubscription" style="display: inline;">
+                                        <input type="hidden" name="subscriptionId" value="@sub.SubscriptionId" />
+                                        <button type="submit" class="btn btn-danger"
+                                                onclick="return confirm('⚠️ Êtes-vous sûr de vouloir annuler cet abonnement ?')">
+                                            <i class="fas fa-times-circle"></i>
+                                            <span>Annuler</span>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-id-card"></i>
+                <h3>Aucun Abonnement</h3>
+                <p>Vous n'avez pas encore d'abonnement pour la saison en cours</p>
+                <a href="/Abonnements" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Découvrir les Abonnements</span>
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@functions {
+    string GetCategoryColor(string category)
+    {
+        return category switch
+        {
+            "PELOUSE" => "#28a745",
+            "TRIBUNE" => "#17a2b8",
+            "PREMIUM" => "#ffc107",
+            "VIP" => "#dc3545",
+            "VVIP" => "#343a40",
+            _ => "#6c757d"
+        };
+    }
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        // Système d'onglets
+        function switchTab(tab) {
+            // Masquer tous les contenus
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Désactiver tous les boutons d'onglets
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Activer l'onglet sélectionné
+            document.getElementById(tab + '-tab').classList.add('active');
+            event.target.closest('.tab-btn').classList.add('active');
+        }
+
+        // Système de filtrage
+        document.addEventListener('DOMContentLoaded', function() {
+            const filterBtns = document.querySelectorAll('.filter-btn');
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const filter = this.dataset.filter;
+                    const type = this.dataset.type;
+
+                    // Mettre à jour les boutons actifs dans ce groupe
+                    const groupBtns = document.querySelectorAll(`.filter-btn[data-type="${type}"]`);
+                    groupBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Filtrer les cartes
+                    const cards = type === 'booking'
+                        ? document.querySelectorAll('.booking-card')
+                        : document.querySelectorAll('.subscription-card');
+
+                    cards.forEach(card => {
+                        if (filter === 'all' || card.dataset.status === filter) {
+                            card.style.display = 'block';
+                            card.style.animation = 'fadeIn 0.5s ease';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            });
+
+            // Animation au scroll
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animation = 'fadeIn 0.6s ease forwards';
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.booking-card, .subscription-card').forEach(card => {
+                observer.observe(card);
+            });
+
+            // Générer les QR Codes pour les abonnements actifs
+            document.querySelectorAll('.subscription-card[data-status="Active"]').forEach(card => {
+                const cardNumber = card.querySelector('.card-number-display').textContent.trim();
+                const subscriptionId = card.querySelector('.download-card-instructions').dataset.subscriptionId;
+                const qrContainer = document.getElementById(`qr-code-${subscriptionId}`);
+
+                if (qrContainer) {
+                    new QRCode(qrContainer, {
+                        text: `WYDAD-ABONNEMENT:${cardNumber}:${subscriptionId}`,
+                        width: 128,
+                        height: 128,
+                        colorDark: "#D20A0A",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                }
+            });
+
+            // Gestion du téléchargement du fichier guichet
+            document.querySelectorAll('.download-card-instructions').forEach(button => {
+                button.addEventListener('click', function() {
+                    generateGuichetPDF(this.dataset);
+                });
+            });
+        });
+
+        function generateGuichetPDF(data) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // En-tête
+            doc.setFillColor(210, 10, 10);
+            doc.rect(0, 0, 210, 40, 'F');
+            doc.setFontSize(24);
+            doc.setTextColor(255, 255, 255);
+            doc.text("WYDAD ATHLETIC CLUB", 105, 20, { align: 'center' });
+            doc.setFontSize(16);
+            doc.text("FICHE DE RÉCUPÉRATION DE CARTE", 105, 30, { align: 'center' });
+
+            // Informations de l'abonnement
+            doc.setFontSize(12);
+            doc.setTextColor(0, 0, 0);
+
+            let y = 50;
+            doc.setFont(undefined, 'bold');
+            doc.text("INFORMATIONS DE L'ABONNEMENT", 20, y);
+
+            y += 10;
+            doc.setFont(undefined, 'normal');
+            doc.text(`Référence: ${data.reference}`, 20, y);
+            y += 8;
+            doc.text(`Numéro de carte: ${data.cardNumber}`, 20, y);
+            y += 8;
+            doc.text(`Type d'abonnement: ${data.subscriptionType}`, 20, y);
+            y += 8;
+            doc.text(`Catégorie: ${data.category}`, 20, y);
+            y += 8;
+            doc.text(`Date d'émission: ${new Date().toLocaleDateString('fr-FR')}`, 20, y);
+
+            // QR Code (simulé avec un rectangle)
+            y += 15;
+            doc.setFillColor(240, 240, 240);
+            doc.rect(75, y, 60, 60, 'F');
+            doc.setFontSize(10);
+            doc.text("QR Code de validation", 105, y + 70, { align: 'center' });
+            doc.text(data.cardNumber, 105, y + 75, { align: 'center' });
+
+            // Instructions pour le guichet
+            y += 90;
+            doc.setFont(undefined, 'bold');
+            doc.text("INSTRUCTIONS POUR LE GUICHET", 20, y);
+
+            y += 10;
+            doc.setFont(undefined, 'normal');
+            const instructions = [
+                "1. Présentez ce document au guichet des abonnements",
+                "2. Montrez votre pièce d'identité (CIN/Passeport)",
+                "3. Le QR code sera scanné pour validation",
+                "4. Signez le registre de réception",
+                "5. Récupérez votre carte physique d'abonné",
+                "6. Vérifiez que la carte correspond à votre numéro"
+            ];
+
+            instructions.forEach(instruction => {
+                doc.text(instruction, 25, y);
+                y += 8;
+            });
+
+            // Notes importantes
+            y += 10;
+            doc.setFont(undefined, 'bold');
+            doc.text("NOTES IMPORTANTES", 20, y);
+
+            y += 10;
+            doc.setFont(undefined, 'normal');
+            const notes = [
+                "• Cette carte est strictement personnelle et non transférable",
+                "• Présentez toujours votre carte à l'entrée du stade",
+                "• En cas de perte, contactez immédiatement le service abonnements",
+                "• La carte est valable uniquement pour la saison en cours",
+                "• Conservez ce document jusqu'à réception de la carte physique"
+            ];
+
+            notes.forEach(note => {
+                doc.text(note, 25, y);
+                y += 8;
+            });
+
+            // Pied de page
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            doc.text("Stade Mohamed V, Casablanca - Tél: 0522 25 25 25 - Email: abonnements@wydad.ma", 105, 280, { align: 'center' });
+            doc.text("Document généré le " + new Date().toLocaleString('fr-FR'), 105, 285, { align: 'center' });
+
+            // Sauvegarder le PDF
+            doc.save(`Fiche-Guichet-${data.reference}.pdf`);
+        }
+    </script>
+}

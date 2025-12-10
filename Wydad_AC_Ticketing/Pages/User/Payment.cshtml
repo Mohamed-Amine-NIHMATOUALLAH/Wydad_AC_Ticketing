@@ -1,0 +1,231 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.User.PaymentModel
+@{
+    ViewData["Title"] = "Paiement - Wydad AC";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        .payment-container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .payment-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 40px;
+        }
+
+        .payment-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+            .payment-header h1 {
+                color: #e60026;
+                font-size: 2rem;
+                margin-bottom: 10px;
+            }
+
+        .payment-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+            .payment-info h3 {
+                color: #333;
+                margin-bottom: 15px;
+                font-size: 1.2rem;
+            }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+            .info-row:last-child {
+                border-bottom: none;
+                font-weight: bold;
+                font-size: 1.3rem;
+                color: #e60026;
+                margin-top: 10px;
+            }
+
+        .processing {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #e60026;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @@keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .cash-instructions {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+            .cash-instructions h4 {
+                color: #856404;
+                margin-bottom: 15px;
+            }
+
+            .cash-instructions ul {
+                list-style: none;
+                padding: 0;
+            }
+
+            .cash-instructions li {
+                padding: 10px 0;
+                border-bottom: 1px solid #ffe69c;
+            }
+
+                .cash-instructions li:last-child {
+                    border-bottom: none;
+                }
+
+        .reservation-code {
+            background: #28a745;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+    </style>
+}
+
+<div class="payment-container">
+    <div class="payment-card">
+        @if (Model.PaymentMethod == "stripe")
+        {
+            <!-- STRIPE PAYMENT -->
+            <div class="payment-header">
+                <h1><i class="fas fa-credit-card"></i> Paiement Sécurisé</h1>
+                <p>Vous allez être redirigé vers Stripe</p>
+            </div>
+
+            <div class="payment-info">
+                <h3>Récapitulatif</h3>
+                <div class="info-row">
+                    <span>Nombre de tickets</span>
+                    <span>@Model.TotalTickets</span>
+                </div>
+                <div class="info-row">
+                    <span>Montant total</span>
+                    <span>@Model.TotalAmount.ToString("F2") DH</span>
+                </div>
+            </div>
+
+            <div class="processing">
+                <div class="spinner"></div>
+                <p>Redirection vers le paiement sécurisé...</p>
+                <p style="color: #666; font-size: 0.9rem;">Veuillez patienter</p>
+            </div>
+
+            <form id="stripeForm" method="post" asp-page-handler="CreateStripeSession">
+                <input type="hidden" name="matchId" value="@Model.MatchId" />
+                <input type="hidden" name="userId" value="@Model.UserId" />
+            </form>
+        }
+        else if (Model.PaymentMethod == "cash")
+        {
+            <!-- CASH RESERVATION -->
+            <div class="payment-header">
+                <h1><i class="fas fa-money-bill-wave"></i> Réservation Espèces</h1>
+                <p>Votre réservation a été enregistrée</p>
+            </div>
+
+            <div class="reservation-code">
+                CODE: @Model.ReservationCode
+            </div>
+
+            <div class="payment-info">
+                <h3>Détails de votre réservation</h3>
+                <div class="info-row">
+                    <span>Nombre de tickets</span>
+                    <span>@Model.TotalTickets</span>
+                </div>
+                <div class="info-row">
+                    <span>Montant à payer</span>
+                    <span>@Model.TotalAmount.ToString("F2") DH</span>
+                </div>
+                <div class="info-row">
+                    <span>Date limite</span>
+                    <span style="color: #dc3545;">@Model.PaymentDeadline?.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+            </div>
+
+            <div class="cash-instructions">
+                <h4><i class="fas fa-info-circle"></i> Instructions importantes</h4>
+                <ul>
+                    <li>
+                        <i class="fas fa-check-circle" style="color: #28a745;"></i>
+                        Présentez-vous au <strong>guichet du stade</strong> avec votre code de réservation
+                    </li>
+                    <li>
+                        <i class="fas fa-id-card" style="color: #17a2b8;"></i>
+                        Munissez-vous de votre <strong>CIN</strong> et de ce <strong>code</strong>
+                    </li>
+                    <li>
+                        <i class="fas fa-clock" style="color: #ffc107;"></i>
+                        Vous avez <strong>48 heures</strong> pour effectuer le paiement
+                    </li>
+                    <li>
+                        <i class="fas fa-exclamation-triangle" style="color: #dc3545;"></i>
+                        Passé ce délai, votre réservation sera <strong>automatiquement annulée</strong>
+                    </li>
+                </ul>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="/User/MyBookings" class="btn btn-primary" style="text-decoration: none; background: #e60026; color: white; padding: 12px 30px; border-radius: 8px; display: inline-block;">
+                    <i class="fas fa-list"></i> Voir mes réservations
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @if (Model.PaymentMethod == "stripe")
+    {
+        <script>
+            // Auto-submit le formulaire pour créer la session Stripe
+            document.addEventListener('DOMContentLoaded', function() {
+                setTimeout(function() {
+                    document.getElementById('stripeForm').submit();
+                }, 2000);
+            });
+        </script>
+    }
+}

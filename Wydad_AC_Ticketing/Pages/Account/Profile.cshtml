@@ -1,0 +1,322 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.Account.ProfileModel
+@{
+    ViewData["Title"] = "Mon Profil - WAC Ticketing";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+}
+
+<main class="profile-page">
+    <div class="container">
+        <div class="profile-header">
+            <div class="header-content">
+                <div class="header-icon">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="header-text">
+                    <h1 class="profile-title">Mon Profil</h1>
+                    <p class="profile-subtitle">Gérez vos informations personnelles</p>
+                </div>
+                <a href="~/" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Retour à l'accueil
+                </a>
+            </div>
+        </div>
+
+        <!-- Messages d'alerte PRINCIPAUX -->
+        <div class="alert-container">
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong>Erreur :</strong> @Model.ErrorMessage
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong>Succès :</strong> @Model.SuccessMessage
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+        </div>
+
+        @if (Model.localUser == null)
+        {
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                Utilisateur non trouvé. Veuillez vous reconnecter.
+            </div>
+            return;
+        }
+
+        <div class="profile-layout">
+            <!-- Sidebar Navigation -->
+            <aside class="profile-sidebar">
+                <div class="sidebar-card">
+                    <div class="user-avatar">
+                        @if (Model.localUser.Photo_Profile != null)
+                        {
+                            <img src="data:image/jpeg;base64,@Convert.ToBase64String(Model.localUser.Photo_Profile)"
+                                 alt="Photo de profil"
+                                 class="avatar-image" />
+                        }
+                        else
+                        {
+                            <div class="avatar-placeholder">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        }
+                    </div>
+                    <div class="user-info">
+                        <h3 class="user-name">@Model.localUser.Prenom @Model.localUser.Nom</h3>
+                        <p class="user-role">
+                            <span class="role-badge @(Model.localUser.Is_Admin ? "admin" : "user")">
+                                @(Model.localUser.Is_Admin ? "Administrateur" : "Supporter")
+                            </span>
+                        </p>
+                    </div>
+
+                    <div class="sidebar-divider"></div>
+
+                    <nav class="sidebar-nav">
+                        <a href="#informations" class="nav-item @(Model.CurrentTab == "informations" ? "active" : "")" data-tab="informations">
+                            <i class="fas fa-user-circle me-2"></i>
+                            Informations personnelles
+                        </a>
+                        <a href="#photo" class="nav-item @(Model.CurrentTab == "photo" ? "active" : "")" data-tab="photo">
+                            <i class="fas fa-camera me-2"></i>
+                            Photo de profil
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="stats-card">
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Membre depuis</span>
+                            <span class="stat-value">@DateTime.Now.Year</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-ticket-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Matchs suivis</span>
+                            <span class="stat-value">12</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <div class="profile-content">
+                <!-- Informations Personnelles Tab -->
+                <div class="content-tab @(Model.CurrentTab == "informations" ? "active" : "")" id="informations-tab">
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-user-edit me-2"></i>
+                                Informations Personnelles
+                            </h2>
+                            <p class="card-subtitle">Mettez à jour vos informations personnelles</p>
+                        </div>
+
+                        <form method="post" enctype="multipart/form-data" class="profile-form" id="infoForm">
+                            <input type="hidden" name="CurrentTab" value="informations" />
+
+                            <div class="form-grid">
+                                <!-- Prénom -->
+                                <div class="form-group">
+                                    <label asp-for="Input.Prenom" class="form-label">
+                                        <i class="fas fa-user me-1"></i>
+                                        Prénom *
+                                    </label>
+                                    <input asp-for="Input.Prenom" type="text" class="form-control" placeholder="Votre prénom" />
+                                    <span asp-validation-for="Input.Prenom" class="text-danger"></span>
+                                </div>
+
+                                <!-- Nom -->
+                                <div class="form-group">
+                                    <label asp-for="Input.Nom" class="form-label">
+                                        <i class="fas fa-user me-1"></i>
+                                        Nom *
+                                    </label>
+                                    <input asp-for="Input.Nom" type="text" class="form-control" placeholder="Votre nom" />
+                                    <span asp-validation-for="Input.Nom" class="text-danger"></span>
+                                </div>
+
+                                <!-- Email -->
+                                <div class="form-group">
+                                    <label asp-for="Input.Email" class="form-label">
+                                        <i class="fas fa-envelope me-1"></i>
+                                        Email *
+                                    </label>
+                                    <input asp-for="Input.Email" type="email" class="form-control" placeholder="votre@email.com" />
+                                    <span asp-validation-for="Input.Email" class="text-danger"></span>
+                                </div>
+
+                                <!-- Téléphone -->
+                                <div class="form-group">
+                                    <label asp-for="Input.Telephone" class="form-label">
+                                        <i class="fas fa-phone me-1"></i>
+                                        Téléphone *
+                                    </label>
+                                    <input asp-for="Input.Telephone" type="tel" class="form-control" placeholder="ex: 0612345678" />
+                                    <span asp-validation-for="Input.Telephone" class="text-danger"></span>
+                                </div>
+
+                                <!-- CIN -->
+                                <div class="form-group">
+                                    <label asp-for="Input.CIN" class="form-label">
+                                        <i class="fas fa-id-card me-1"></i>
+                                        CIN *
+                                    </label>
+                                    <input asp-for="Input.CIN" type="text" class="form-control" placeholder="Votre CIN" />
+                                    <span asp-validation-for="Input.CIN" class="text-danger"></span>
+                                </div>
+
+                                <!-- Date de Naissance -->
+                                <div class="form-group">
+                                    <label asp-for="Input.DateNaissance" class="form-label">
+                                        <i class="fas fa-calendar-alt me-1"></i>
+                                        Date de Naissance *
+                                    </label>
+                                    <input asp-for="Input.DateNaissance" type="date" class="form-control" />
+                                    <span asp-validation-for="Input.DateNaissance" class="text-danger"></span>
+                                </div>
+
+                                <!-- Adresse -->
+                                <div class="form-group full-width">
+                                    <label asp-for="Input.Adresse" class="form-label">
+                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                        Adresse <small class="text-muted">(optionnel)</small>
+                                    </label>
+                                    <input asp-for="Input.Adresse" type="text" class="form-control" placeholder="Votre adresse complète" />
+                                    <span asp-validation-for="Input.Adresse" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary" id="saveInfoBtn">
+                                    <i class="fas fa-save me-2"></i>
+                                    Sauvegarder les modifications
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Photo de Profil Tab -->
+                <div class="content-tab @(Model.CurrentTab == "photo" ? "active" : "")" id="photo-tab">
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-camera me-2"></i>
+                                Photo de Profil
+                            </h2>
+                            <p class="card-subtitle">Personnalisez votre photo de profil</p>
+                        </div>
+
+                        <form method="post" enctype="multipart/form-data" class="photo-form" id="photoForm">
+                            <input type="hidden" name="CurrentTab" value="photo" />
+
+                            <!-- Champs cachés pour préserver les données du formulaire informations -->
+                            <input type="hidden" asp-for="Input.Prenom" />
+                            <input type="hidden" asp-for="Input.Nom" />
+                            <input type="hidden" asp-for="Input.Email" />
+                            <input type="hidden" asp-for="Input.Telephone" />
+                            <input type="hidden" asp-for="Input.CIN" />
+                            <input type="hidden" asp-for="Input.DateNaissance" />
+                            <input type="hidden" asp-for="Input.Adresse" />
+
+                            <div class="photo-section">
+                                <div class="current-photo-container">
+                                    <h4 class="section-title">Photo actuelle</h4>
+                                    <div id="currentPhotoArea">
+                                        @if (Model.localUser.Photo_Profile != null)
+                                        {
+                                            <div class="current-photo">
+                                                <img src="data:image/jpeg;base64,@Convert.ToBase64String(Model.localUser.Photo_Profile)"
+                                                     alt="Photo de profil actuelle"
+                                                     class="profile-photo" />
+                                                <div class="photo-actions">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="SupprimerPhoto" value="true" id="supprimerPhoto" />
+                                                        <label class="form-check-label" for="supprimerPhoto">
+                                                            <i class="fas fa-trash me-1"></i>
+                                                            Supprimer la photo
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="no-photo" id="noPhotoElement">
+                                                <i class="fas fa-user-circle"></i>
+                                                <p class="no-photo-text">Aucune photo de profil</p>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="upload-section">
+                                    <h4 class="section-title">Changer de photo</h4>
+                                    <div class="upload-area">
+                                        <label for="photoFile" class="upload-label">
+                                            <i class="fas fa-cloud-upload-alt me-2"></i>
+                                            Choisir une photo
+                                        </label>
+                                        <input type="file"
+                                               class="form-control upload-input"
+                                               id="photoFile"
+                                               name="PhotoFile"
+                                               accept=".jpg,.jpeg,.png,.gif"
+                                               data-max-size="5242880" />
+                                        <div class="upload-info">
+                                            <small class="text-muted">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                Formats acceptés: JPG, PNG, GIF • Taille max: 5MB
+                                            </small>
+                                        </div>
+                                        <div id="fileError" class="text-danger mt-2" style="display: none;"></div>
+                                    </div>
+
+                                    <!-- Photo Preview -->
+                                    <div id="photoPreview" class="photo-preview mt-3" style="display: none;">
+                                        <h5 class="preview-title">Aperçu</h5>
+                                        <img id="previewImage" class="preview-image" alt="Aperçu de la photo" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary" id="savePhotoBtn">
+                                    <i class="fas fa-save me-2"></i>
+                                    Mettre à jour la photo
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/profile.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,55 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.Admin.ManageSubscriptionsModel
+@{
+    ViewData["Title"] = "Gestion des Abonnements";
+    Layout = "_AdminLayout";
+}
+
+<h1 class="mb-4">Gestion des Abonnements</h1>
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success">@Model.SuccessMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<div class="card shadow">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Types d'abonnements actifs</h5>
+    </div>
+
+    <div class="card-body">
+        <table class="table table-bordered table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Prix Actuel (MAD)</th>
+                    <th>Modifier</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var type in Model.SubscriptionTypes)
+                {
+                    <tr>
+                        <td>@type.Name</td>
+                        <td>@type.DefaultPrice.ToString("N0")</td>
+                        <td>
+                            <form method="post" asp-page-handler="UpdatePrice" class="d-flex">
+                                <input type="hidden" asp-for="TypeId" value="@type.Id" />
+                                <input type="number" asp-for="NewPrice" class="form-control me-2"
+                                       placeholder="Nouveau prix" required min="1" />
+                                <button type="submit" class="btn btn-success">Mettre à jour</button>
+
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

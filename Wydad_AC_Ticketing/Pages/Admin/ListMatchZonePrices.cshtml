@@ -1,0 +1,1321 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.Admin.ListMatchZonePricesModel
+@{
+    ViewData["Title"] = "Gestion des Prix par Zone";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <style>
+        :root {
+            --primary-red: #e60026;
+            --primary-red-hover: #cc0022;
+            --primary-red-light: #ffebee;
+            --secondary-bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-dark: #212529;
+            --text-light: #6c757d;
+            --border-color: #dee2e6;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --radius: 10px;
+        }
+
+        .prices-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            background: var(--secondary-bg);
+            min-height: 100vh;
+        }
+
+        /* Header Section */
+        .page-header {
+            margin-bottom: 40px;
+            background: white;
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--primary-red);
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+            .page-title::after {
+                content: '';
+                display: block;
+                width: 60px;
+                height: 4px;
+                background: var(--primary-red);
+                border-radius: 2px;
+                margin-top: 10px;
+            }
+
+        .page-subtitle {
+            color: var(--text-light);
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        /* Search and Filter Section */
+        .search-section {
+            background: white;
+            padding: 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .search-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .search-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .search-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .search-input,
+        .search-select {
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+            .search-input:focus,
+            .search-select:focus {
+                border-color: var(--primary-red);
+                box-shadow: 0 0 0 3px rgba(230, 0, 38, 0.1);
+                outline: none;
+            }
+
+        .search-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-search {
+            background: var(--primary-red);
+            color: white;
+        }
+
+            .btn-search:hover {
+                background: var(--primary-red-hover);
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(230, 0, 38, 0.3);
+            }
+
+        .btn-reset {
+            background: var(--secondary-bg);
+            color: var(--text-dark);
+            border: 2px solid var(--border-color);
+        }
+
+            .btn-reset:hover {
+                background: var(--border-color);
+            }
+
+        /* Stats Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: transform 0.3s ease;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+            }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .stat-info {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-red);
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        /* Match Cards */
+        .match-cards-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .match-card {
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+            .match-card:hover {
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+                transform: translateY(-3px);
+            }
+
+        .match-header {
+            background: linear-gradient(135deg, var(--primary-red) 0%, #ff2a4a 100%);
+            padding: 25px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .match-header::before {
+                content: '';
+                position: absolute;
+                top: -50%;
+                right: -50%;
+                width: 200px;
+                height: 200px;
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 50%;
+            }
+
+        .match-teams {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .team {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .team-logo {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .team-logo-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .team-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+            text-align: center;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .vs-container {
+            text-align: center;
+            padding: 0 25px;
+        }
+
+        .vs-text {
+            font-size: 24px;
+            font-weight: 900;
+            color: white;
+        }
+
+        .vs-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.9);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        .match-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .match-detail {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .detail-icon {
+            font-size: 16px;
+            color: white;
+            width: 24px;
+            text-align: center;
+        }
+
+        .detail-text {
+            font-size: 14px;
+            color: white;
+            font-weight: 500;
+        }
+
+        /* Zone Prices Table */
+        .zone-table-container {
+            padding: 30px;
+        }
+
+        .zone-table-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .zone-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+            .zone-table thead {
+                background: linear-gradient(135deg, #2c3e50 0%, #4a6572 100%);
+                color: white;
+            }
+
+            .zone-table th {
+                padding: 18px 15px;
+                font-weight: 600;
+                text-align: left;
+                font-size: 14px;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+
+            .zone-table tbody tr {
+                background: white;
+                transition: all 0.3s ease;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+                .zone-table tbody tr:hover {
+                    background: var(--primary-red-light);
+                    transform: scale(1.01);
+                }
+
+                .zone-table tbody tr:last-child {
+                    border-bottom: none;
+                }
+
+            .zone-table td {
+                padding: 18px 15px;
+                font-size: 14px;
+                vertical-align: middle;
+            }
+
+        .zone-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .zone-type {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .zone-capacity {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-light);
+        }
+
+        .zone-price {
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--success);
+        }
+
+        .zone-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-available {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+        }
+
+        .status-soldout {
+            background: rgba(255, 193, 7, 0.1);
+            color: #856404;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .status-disabled {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+
+        .zone-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .action-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            }
+
+        .btn-edit {
+            background: var(--info);
+        }
+
+            .btn-edit:hover {
+                background: #138496;
+            }
+
+        .btn-delete {
+            background: var(--danger);
+        }
+
+            .btn-delete:hover {
+                background: #c82333;
+            }
+
+        /* Match Summary */
+        .match-summary {
+            background: var(--secondary-bg);
+            padding: 20px;
+            border-radius: var(--radius);
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .summary-item {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .summary-label {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        .summary-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-red);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 2px dashed var(--border-color);
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            color: var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .empty-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 15px;
+        }
+
+        .empty-message {
+            color: var(--text-light);
+            font-size: 16px;
+            max-width: 500px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: var(--primary-red);
+            color: white;
+            padding: 12px 25px;
+            font-size: 15px;
+            min-width: 200px;
+        }
+
+            .btn-primary:hover {
+                background: var(--primary-red-hover);
+                transform: translateY(-2px);
+                box-shadow: 0 6px 15px rgba(230, 0, 38, 0.3);
+            }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary-red);
+            border: 2px solid var(--primary-red);
+            padding: 12px 25px;
+            font-size: 15px;
+            min-width: 200px;
+        }
+
+            .btn-secondary:hover {
+                background: var(--primary-red);
+                color: white;
+            }
+
+        /* Alerts */
+        .alert-container {
+            margin-bottom: 30px;
+        }
+
+        .alert {
+            padding: 20px;
+            border-radius: var(--radius);
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #d1f7c4 0%, #a7f3d0 100%);
+            color: #0f5132;
+            border-left: 5px solid var(--success);
+        }
+
+        .alert-info {
+            background: linear-gradient(135deg, #e2f3ff 0%, #d0ebff 100%);
+            color: #055160;
+            border-left: 5px solid var(--info);
+        }
+
+        .alert i {
+            font-size: 20px;
+        }
+
+     
+        /* Animations */
+        @@keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+}
+
+<div class="prices-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fas fa-tags"></i>
+            Gestion des Prix par Zone
+        </h1>
+        <p class="page-subtitle">
+            Consultez et gérez les prix des zones pour tous les matchs. Filtrez par match, statut ou prix.
+        </p>
+    </div>
+
+    <!-- Alerts -->
+    <div class="alert-container">
+        @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                <div>@Model.SuccessMessage</div>
+            </div>
+        }
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="search-section">
+        <h3 class="search-title">
+            <i class="fas fa-search"></i>
+            Recherche et Filtres
+        </h3>
+
+        <div class="search-grid">
+            <div class="search-group">
+                <label class="search-label">Rechercher un match</label>
+                <input type="text" class="search-input" id="searchMatch"
+                       placeholder="Ex: Wydad vs Raja, Ligue 1, etc." />
+            </div>
+
+            <div class="search-group">
+                <label class="search-label">Statut</label>
+                <select class="search-select" id="filterStatus">
+                    <option value="">Tous les statuts</option>
+                    <option value="Available">Disponible</option>
+                    <option value="SoldOut">Épuisé</option>
+                    <option value="Disabled">Désactivé</option>
+                </select>
+            </div>
+
+            <div class="search-group">
+                <label class="search-label">Prix minimum (MAD)</label>
+                <input type="number" class="search-input" id="filterMinPrice"
+                       placeholder="0" min="0" step="0.01" />
+            </div>
+
+            <div class="search-group">
+                <label class="search-label">Prix maximum (MAD)</label>
+                <input type="number" class="search-input" id="filterMaxPrice"
+                       placeholder="1000" min="0" step="0.01" />
+            </div>
+        </div>
+
+        <div class="search-actions">
+            <button class="btn btn-reset" id="resetFilters">
+                <i class="fas fa-redo"></i>
+                Réinitialiser
+            </button>
+            <button class="btn btn-search" id="applyFilters">
+                <i class="fas fa-filter"></i>
+                Appliquer les filtres
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-container" id="statsSection">
+        @if (Model.MatchGroups != null && Model.MatchGroups.Any())
+        {
+            var totalZones = Model.MatchGroups.Sum(g => g.ZonePrices?.Count ?? 0);
+            var totalCapacity = Model.MatchGroups.Sum(g => g.ZonePrices?.Sum(z => z.ZoneStade?.Capacity ?? 0) ?? 0);
+            var avgPrice = Model.MatchGroups.SelectMany(g => g.ZonePrices).Average(z => z.Price);
+            var totalMatches = Model.MatchGroups.Count;
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, var(--primary-red) 0%, #ff2a4a 100%);">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-value" id="totalMatches">@totalMatches</div>
+                    <div class="stat-label">Matchs avec prix</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                    <i class="fas fa-chair"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-value" id="totalZones">@totalZones</div>
+                    <div class="stat-label">Zones configurées</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%);">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-value" id="totalCapacity">@totalCapacity.ToString("N0")</div>
+                    <div class="stat-label">Places totales</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);">
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-value" id="avgPrice">@avgPrice.ToString("N2")</div>
+                    <div class="stat-label">Prix moyen (MAD)</div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.MatchGroups == null || !Model.MatchGroups.Any())
+    {
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-tags"></i>
+            </div>
+            <h3 class="empty-title">Aucun prix configuré</h3>
+            <p class="empty-message">
+                Aucun prix de zone n'a été configuré pour les matchs.
+                Commencez par ajouter des prix pour les différentes zones.
+            </p>
+            <a href="/Admin/AddMatchZonePrice" class="btn btn-primary">
+                <i class="fas fa-plus-circle"></i>
+                Ajouter des Prix
+            </a>
+        </div>
+    }
+    else
+    {
+        <!-- Match Cards Container -->
+        <div class="match-cards-container" id="matchCardsContainer">
+            @foreach (var matchGroup in Model.MatchGroups.OrderByDescending(g => g.Match.MatchDateTime))
+            {
+                <div class="match-card" data-match-id="@matchGroup.Match.Id">
+                    <!-- Match Header -->
+                    <div class="match-header">
+                        <div class="match-teams">
+                            <!-- Home Team -->
+                            <div class="team">
+                                @if (matchGroup.Match.TeamHome?.Logo != null)
+                                {
+                                    <div class="team-logo">
+                                        <img src="data:image/jpeg;base64,@Convert.ToBase64String(matchGroup.Match.TeamHome.Logo)"
+                                             class="team-logo-img"
+                                             alt="@matchGroup.Match.TeamHome.ShortName" />
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="team-logo">
+                                        <i class="fas fa-shield-alt" style="font-size: 32px; color: var(--primary-red);"></i>
+                                    </div>
+                                }
+                                <div class="team-name">@matchGroup.Match.TeamHome?.ShortName</div>
+                            </div>
+
+                            <!-- VS -->
+                            <div class="vs-container">
+                                <div class="vs-text">VS</div>
+                                <div class="vs-label">CONFRONTATION</div>
+                            </div>
+
+                            <!-- Visitor Team -->
+                            <div class="team">
+                                @if (matchGroup.Match.TeamVisitor?.Logo != null)
+                                {
+                                    <div class="team-logo">
+                                        <img src="data:image/jpeg;base64,@Convert.ToBase64String(matchGroup.Match.TeamVisitor.Logo)"
+                                             class="team-logo-img"
+                                             alt="@matchGroup.Match.TeamVisitor.ShortName" />
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="team-logo">
+                                        <i class="fas fa-shield-alt" style="font-size: 32px; color: var(--primary-red);"></i>
+                                    </div>
+                                }
+                                <div class="team-name">@matchGroup.Match.TeamVisitor?.ShortName</div>
+                            </div>
+                        </div>
+
+                        <div class="match-details">
+                            <div class="match-detail">
+                                <div class="detail-icon">
+                                    <i class="far fa-calendar-alt"></i>
+                                </div>
+                                <div class="detail-text">
+                                    @matchGroup.Match.MatchDateTime.ToString("dddd dd MMMM yyyy", new System.Globalization.CultureInfo("fr-FR"))
+                                </div>
+                            </div>
+                            <div class="match-detail">
+                                <div class="detail-icon">
+                                    <i class="far fa-clock"></i>
+                                </div>
+                                <div class="detail-text">
+                                    @matchGroup.Match.MatchDateTime.ToString("HH:mm")
+                                </div>
+                            </div>
+                            <div class="match-detail">
+                                <div class="detail-icon">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div class="detail-text">
+                                    @matchGroup.Match.MatchLocation
+                                </div>
+                            </div>
+                            <div class="match-detail">
+                                <div class="detail-icon">
+                                    <i class="fas fa-trophy"></i>
+                                </div>
+                                <div class="detail-text">
+                                    @matchGroup.Match.Competition?.name
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Zone Prices Table -->
+                    <div class="zone-table-container">
+                        <h3 class="zone-table-title">
+                            <i class="fas fa-chair"></i>
+                            Zones et Prix (@matchGroup.ZonePrices.Count zones)
+                        </h3>
+
+                        <table class="zone-table">
+                            <thead>
+                                <tr>
+                                    <th>Zone</th>
+                                    <th>Type</th>
+                                    <th>Capacité</th>
+                                    <th>Prix</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var zonePrice in matchGroup.ZonePrices)
+                                {
+                                    <tr class="zone-row"
+                                        data-zone-name="@zonePrice.ZoneStade?.Name?.ToLower()"
+                                        data-zone-status="@zonePrice.Status"
+                                        data-zone-price="@zonePrice.Price">
+                                        <td>
+                                            <div class="zone-name">
+                                                <i class="fas fa-chair"></i>
+                                                <span>@zonePrice.ZoneStade?.Name</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="zone-type">@zonePrice.ZoneStade?.type</span>
+                                        </td>
+                                        <td>
+                                            <div class="zone-capacity">
+                                                <i class="fas fa-users"></i>
+                                                <span>@zonePrice.ZoneStade?.Capacity.ToString("N0") places</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="zone-price">@zonePrice.Price.ToString("N2") MAD</span>
+                                        </td>
+                                        <td>
+                                            @{
+                                                var statusClass = zonePrice.Status switch
+                                                {
+                                                    "Available" => "status-available",
+                                                    "SoldOut" => "status-soldout",
+                                                    _ => "status-disabled"
+                                                };
+                                            }
+                                            <span class="zone-status @statusClass">
+                                                @switch (zonePrice.Status)
+                                                {
+                                                    case "Available":
+                                                        <text>Disponible</text>
+                                                        ; break;
+                                                    case "SoldOut":
+
+                                                        <text>Épuisé</text>
+                                                        ; break;
+                                                    default:
+
+                                                        <text>Désactivé</text>
+                                                        ; break;
+                                                }
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="zone-actions">
+                                                <a href="/Admin/EditMatchZonePrice?id=@zonePrice.Id"
+                                                   class="action-btn btn-edit" title="Modifier">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <button type="button"
+                                                        class="action-btn btn-delete delete-zone"
+                                                        data-zone-id="@zonePrice.Id"
+                                                        data-zone-name="@zonePrice.ZoneStade?.Name"
+                                                        data-match-name="@matchGroup.Match.TeamHome?.ShortName vs @matchGroup.Match.TeamVisitor?.ShortName"
+                                                        title="Supprimer">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+
+                        <!-- Match Summary -->
+                        <div class="match-summary">
+                            <div class="summary-item">
+                                <div class="summary-label">Total Zones</div>
+                                <div class="summary-value">@matchGroup.ZonePrices.Count()</div>
+                            </div>
+                            <div class="summary-item">
+                                <div class="summary-label">Capacité Totale</div>
+                                <div class="summary-value">@matchGroup.ZonePrices.Sum(z => z.ZoneStade?.Capacity ?? 0).ToString("N0")</div>
+                            </div>
+                            <div class="summary-item">
+                                <div class="summary-label">Prix Minimum</div>
+                                <div class="summary-value">@matchGroup.ZonePrices.Min(z => z.Price).ToString("N2") MAD</div>
+                            </div>
+                            <div class="summary-item">
+                                <div class="summary-label">Prix Maximum</div>
+                                <div class="summary-value">@matchGroup.ZonePrices.Max(z => z.Price).ToString("N2") MAD</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <a href="/Admin/AddMatchZonePrice" class="btn btn-primary">
+            <i class="fas fa-plus-circle"></i>
+            Ajouter des Prix
+        </a>
+        <a href="/Admin/Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i>
+            Retour au Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" id="deleteModal" style="display: none;">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title">Confirmer la suppression</h3>
+            <button class="modal-close" id="closeModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p class="modal-message" id="modalMessage">
+                Êtes-vous sûr de vouloir supprimer le prix pour cette zone ? Cette action est irréversible.
+            </p>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="cancelDelete">Annuler</button>
+                <form method="post" id="deleteForm">
+                    <input type="hidden" name="Input.ZoneId" id="modalZoneId" />
+                    <input type="hidden" name="Input.Action" value="deleteMatchZonePrice" />
+                    <button type="submit" class="btn-confirm">
+                        <i class="fas fa-trash"></i>
+                        Supprimer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Search and Filter functionality
+            const searchMatchInput = document.getElementById('searchMatch');
+            const filterStatusSelect = document.getElementById('filterStatus');
+            const filterMinPriceInput = document.getElementById('filterMinPrice');
+            const filterMaxPriceInput = document.getElementById('filterMaxPrice');
+            const applyFiltersBtn = document.getElementById('applyFilters');
+            const resetFiltersBtn = document.getElementById('resetFilters');
+            const matchCardsContainer = document.getElementById('matchCardsContainer');
+            const statsSection = document.getElementById('statsSection');
+
+            // Apply filters function
+            function applyFilters() {
+                const searchTerm = searchMatchInput.value.toLowerCase().trim();
+                const statusFilter = filterStatusSelect.value;
+                const minPrice = parseFloat(filterMinPriceInput.value) || 0;
+                const maxPrice = parseFloat(filterMaxPriceInput.value) || Infinity;
+
+                let visibleMatches = 0;
+                let visibleZones = 0;
+                let totalCapacity = 0;
+                let totalPrice = 0;
+
+                // Get all match cards
+                const matchCards = document.querySelectorAll('.match-card');
+
+                matchCards.forEach(card => {
+                    let cardVisible = false;
+                    const matchName = card.querySelector('.team-name:first-child')?.textContent?.toLowerCase() + ' ' +
+                                    card.querySelector('.team-name:last-child')?.textContent?.toLowerCase();
+
+                    // Check if match name contains search term
+                    const matchSearchPass = !searchTerm || matchName.includes(searchTerm);
+
+                    // Get all zone rows in this match
+                    const zoneRows = card.querySelectorAll('.zone-row');
+                    let hasVisibleZones = false;
+
+                    zoneRows.forEach(row => {
+                        const zoneStatus = row.getAttribute('data-zone-status');
+                        const zonePrice = parseFloat(row.getAttribute('data-zone-price'));
+
+                        // Check if zone matches filters
+                        const statusPass = !statusFilter || zoneStatus === statusFilter;
+                        const pricePass = zonePrice >= minPrice && zonePrice <= maxPrice;
+
+                        if (statusPass && pricePass) {
+                            row.style.display = '';
+                            hasVisibleZones = true;
+                            visibleZones++;
+
+                            // Update stats
+                            const capacity = row.querySelector('.zone-capacity span')?.textContent?.replace(/[^\d]/g, '') || 0;
+                            totalCapacity += parseInt(capacity);
+                            totalPrice += zonePrice;
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+
+                    // Show/hide match card based on visible zones
+                    if (matchSearchPass && hasVisibleZones) {
+                        card.style.display = 'block';
+                        cardVisible = true;
+                        visibleMatches++;
+                    } else {
+                        card.style.display = 'none';
+                    }
+
+                    // Show/hide match summary
+                    const matchSummary = card.querySelector('.match-summary');
+                    if (matchSummary) {
+                        if (hasVisibleZones) {
+                            // Update match summary with filtered data
+                            const visibleZoneRows = card.querySelectorAll('.zone-row[style=""]');
+                            const zoneCount = visibleZoneRows.length;
+                            const capacities = Array.from(visibleZoneRows).map(row =>
+                                parseInt(row.querySelector('.zone-capacity span')?.textContent?.replace(/[^\d]/g, '') || 0)
+                            );
+                            const prices = Array.from(visibleZoneRows).map(row =>
+                                parseFloat(row.getAttribute('data-zone-price'))
+                            );
+
+                            const totalCapacityCard = capacities.reduce((a, b) => a + b, 0);
+                            const minPriceCard = prices.length > 0 ? Math.min(...prices) : 0;
+                            const maxPriceCard = prices.length > 0 ? Math.max(...prices) : 0;
+
+                            const summaryItems = matchSummary.querySelectorAll('.summary-item');
+                            if (summaryItems.length >= 4) {
+                                summaryItems[0].querySelector('.summary-value').textContent = zoneCount;
+                                summaryItems[1].querySelector('.summary-value').textContent = totalCapacityCard.toLocaleString();
+                                summaryItems[2].querySelector('.summary-value').textContent = minPriceCard.toFixed(2) + ' MAD';
+                                summaryItems[3].querySelector('.summary-value').textContent = maxPriceCard.toFixed(2) + ' MAD';
+                            }
+
+                            matchSummary.style.display = 'grid';
+                        } else {
+                            matchSummary.style.display = 'none';
+                        }
+                    }
+                });
+
+                // Update stats
+                updateStats(visibleMatches, visibleZones, totalCapacity, totalPrice);
+
+                // Show message if no results
+                if (visibleMatches === 0 && matchCards.length > 0) {
+                    showNoResultsMessage();
+                }
+            }
+
+            // Update stats function
+            function updateStats(matches, zones, capacity, totalPrice) {
+                const totalMatchesEl = document.getElementById('totalMatches');
+                const totalZonesEl = document.getElementById('totalZones');
+                const totalCapacityEl = document.getElementById('totalCapacity');
+                const avgPriceEl = document.getElementById('avgPrice');
+
+                if (totalMatchesEl) totalMatchesEl.textContent = matches;
+                if (totalZonesEl) totalZonesEl.textContent = zones;
+                if (totalCapacityEl) totalCapacityEl.textContent = capacity.toLocaleString();
+                if (avgPriceEl) {
+                    const avgPrice = zones > 0 ? totalPrice / zones : 0;
+                    avgPriceEl.textContent = avgPrice.toFixed(2);
+                }
+            }
+
+            // Show no results message
+            function showNoResultsMessage() {
+                let noResultsMsg = document.getElementById('noResultsMessage');
+                if (!noResultsMsg) {
+                    noResultsMsg = document.createElement('div');
+                    noResultsMsg.id = 'noResultsMessage';
+                    noResultsMsg.className = 'empty-state';
+                    noResultsMsg.innerHTML = `
+                        <div class="empty-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h3 class="empty-title">Aucun résultat trouvé</h3>
+                        <p class="empty-message">
+                            Aucun prix ne correspond à vos critères de recherche.
+                            Essayez de modifier vos filtres.
+                        </p>
+                        <button class="btn btn-primary" id="clearFiltersBtn">
+                            <i class="fas fa-redo"></i>
+                            Réinitialiser les filtres
+                        </button>
+                    `;
+                    if (matchCardsContainer) {
+                        matchCardsContainer.parentNode.insertBefore(noResultsMsg, matchCardsContainer.nextSibling);
+
+                        // Add event listener to clear filters button
+                        document.getElementById('clearFiltersBtn').addEventListener('click', resetFilters);
+                    }
+                }
+            }
+
+            // Remove no results message
+            function removeNoResultsMessage() {
+                const noResultsMsg = document.getElementById('noResultsMessage');
+                if (noResultsMsg) {
+                    noResultsMsg.remove();
+                }
+            }
+
+            // Reset filters function
+            function resetFilters() {
+                searchMatchInput.value = '';
+                filterStatusSelect.value = '';
+                filterMinPriceInput.value = '';
+                filterMaxPriceInput.value = '';
+
+                // Show all elements
+                const matchCards = document.querySelectorAll('.match-card');
+                matchCards.forEach(card => {
+                    card.style.display = 'block';
+
+                    const zoneRows = card.querySelectorAll('.zone-row');
+                    zoneRows.forEach(row => {
+                        row.style.display = '';
+                    });
+
+                    const matchSummary = card.querySelector('.match-summary');
+                    if (matchSummary) {
+                        matchSummary.style.display = 'grid';
+                    }
+                });
+
+                removeNoResultsMessage();
+
+                // Restore original stats
+                @if (Model.MatchGroups != null && Model.MatchGroups.Any())
+                {
+                        var totalZones = Model.MatchGroups.Sum(g => g.ZonePrices?.Count ?? 0);
+                        var totalCapacity = Model.MatchGroups.Sum(g => g.ZonePrices?.Sum(z => z.ZoneStade?.Capacity ?? 0) ?? 0);
+                        var avgPrice = Model.MatchGroups.SelectMany(g => g.ZonePrices).Average(z => z.Price);
+                        var totalMatches = Model.MatchGroups.Count;
+
+                        <text>
+                        updateStats(@totalMatches, @totalZones, @totalCapacity, @(avgPrice* totalZones));
+                        </text>
+                }
+            }
+
+            // Event listeners
+            applyFiltersBtn.addEventListener('click', applyFilters);
+            resetFiltersBtn.addEventListener('click', resetFilters);
+
+            // Apply filters on Enter key in search input
+            searchMatchInput.addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    applyFilters();
+                }
+            });
+
+            // Delete confirmation modal
+            const deleteModal = document.getElementById('deleteModal');
+            const closeModal = document.getElementById('closeModal');
+            const cancelDelete = document.getElementById('cancelDelete');
+            const modalMessage = document.getElementById('modalMessage');
+            const deleteForm = document.getElementById('deleteForm');
+            const modalZoneId = document.getElementById('modalZoneId');
+
+            // Store all delete buttons
+            const deleteButtons = document.querySelectorAll('.delete-zone');
+
+            deleteButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const zoneId = this.getAttribute('data-zone-id');
+                    const zoneName = this.getAttribute('data-zone-name');
+                    const matchName = this.getAttribute('data-match-name');
+
+                    modalMessage.textContent = `Êtes-vous sûr de vouloir supprimer le prix pour la zone "${zoneName}" du match "${matchName}" ? Cette action est irréversible.`;
+                    modalZoneId.value = zoneId;
+
+                    deleteModal.style.display = 'block';
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+
+            // Close modal
+            function closeModalFunc() {
+                deleteModal.style.display = 'none';
+                document.body.style.overflow = '';
+            }
+
+            closeModal.addEventListener('click', closeModalFunc);
+            cancelDelete.addEventListener('click', closeModalFunc);
+
+            // Close modal on outside click
+            deleteModal.addEventListener('click', function(e) {
+                if (e.target === deleteModal) {
+                    closeModalFunc();
+                }
+            });
+
+            // Close modal with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && deleteModal.style.display === 'block') {
+                    closeModalFunc();
+                }
+            });
+
+            // Auto-close success alert after 5 seconds
+            const successAlert = document.querySelector('.alert-success');
+            if (successAlert) {
+                setTimeout(() => {
+                    successAlert.style.opacity = '0';
+                    successAlert.style.transition = 'opacity 0.5s ease';
+                    setTimeout(() => {
+                        if (successAlert.parentNode) {
+                            successAlert.parentNode.removeChild(successAlert);
+                        }
+                    }, 500);
+                }, 5000);
+            }
+        });
+    </script>
+}

@@ -1,0 +1,549 @@
+﻿@page
+@model Wydad_AC_Ticketing.Pages.Admin.AllSubscriptionsModel
+@{
+    ViewData["Title"] = "Gestion des Abonnements";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <style>
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 4px solid;
+        }
+
+            .stat-card.active {
+                border-left-color: #10b981;
+            }
+
+            .stat-card.pending {
+                border-left-color: #f59e0b;
+            }
+
+            .stat-card.cancelled {
+                border-left-color: #ef4444;
+            }
+
+            .stat-card.revenue {
+                border-left-color: #63212c;
+            }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 8px 0;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .filters-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .filter-group {
+            margin-bottom: 0;
+        }
+
+        .filter-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            color: #1e293b;
+        }
+
+        .filter-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .filter-input {
+            width: 85%;
+            padding: 10px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+
+        .table-header {
+            padding: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+
+        .table-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .table-body {
+            padding: 0;
+            overflow-x: auto;
+        }
+
+        .subscriptions-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .subscriptions-table th {
+                padding: 16px;
+                text-align: left;
+                font-weight: 600;
+                font-size: 13px;
+                color: #64748b;
+                border-bottom: 2px solid #e2e8f0;
+                white-space: nowrap;
+            }
+
+            .subscriptions-table td {
+                padding: 16px;
+                border-bottom: 1px solid #e2e8f0;
+                vertical-align: middle;
+            }
+
+            .subscriptions-table tr:hover {
+                background: #f8fafc;
+            }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .badge-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .category-badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .user-email {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .subscription-ref {
+            font-family: monospace;
+            font-size: 13px;
+            color: #63212c;
+            font-weight: 600;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-action {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-view {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .btn-activate {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .btn-cancel {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty-state {
+            padding: 40px 20px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 20px;
+        }
+
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+            .page-btn.active {
+                background: #63212c;
+                color: white;
+                border-color: #63212c;
+            }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+            border-left: 4px solid #10b981;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+
+      
+      
+    </style>
+}
+
+<div class="admin-container">
+    <!-- Header -->
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fas fa-id-card"></i>
+            Gestion des Abonnements
+        </h1>
+        <p class="page-subtitle">@Model.AllSubscriptions.Count abonnements au total</p>
+    </div>
+
+    <!-- Alerts -->
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+    {
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i> @Model.SuccessMessage
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle"></i> @Model.ErrorMessage
+        </div>
+    }
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card active">
+            <div class="stat-label">Abonnements Actifs</div>
+            <div class="stat-value">@Model.TotalActiveSubscriptions</div>
+        </div>
+
+        <div class="stat-card pending">
+            <div class="stat-label">En Attente</div>
+            <div class="stat-value">@Model.TotalPendingSubscriptions</div>
+        </div>
+
+        <div class="stat-card cancelled">
+            <div class="stat-label">Annulés</div>
+            <div class="stat-value">@Model.TotalCancelledSubscriptions</div>
+        </div>
+
+        <div class="stat-card revenue">
+            <div class="stat-label">Revenu Total</div>
+            <div class="stat-value">@Model.TotalRevenue.ToString("N0") MAD</div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-section">
+        <form method="get" class="filters-grid">
+            <div class="filter-group">
+                <label class="filter-label">Statut</label>
+                <select name="status" class="filter-select" onchange="this.form.submit()">
+                    <option value="">Tous les statuts</option>
+                    <option value="Active" selected="@(Model.StatusFilter == "Active")">Actif</option>
+                    <option value="Pending" selected="@(Model.StatusFilter == "Pending")">En attente</option>
+                    <option value="Cancelled" selected="@(Model.StatusFilter == "Cancelled")">Annulé</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Catégorie</label>
+                <select name="category" class="filter-select" onchange="this.form.submit()">
+                    <option value="">Toutes les catégories</option>
+                    <option value="PELOUSE" selected="@(Model.CategoryFilter == "PELOUSE")">Pelouse</option>
+                    <option value="TRIBUNE" selected="@(Model.CategoryFilter == "TRIBUNE")">Tribune</option>
+                    <option value="PREMIUM" selected="@(Model.CategoryFilter == "PREMIUM")">Premium</option>
+                    <option value="VIP" selected="@(Model.CategoryFilter == "VIP")">VIP</option>
+                    <option value="VVIP" selected="@(Model.CategoryFilter == "VVIP")">VVIP</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Recherche</label>
+                <input type="text" name="search" class="filter-input"
+                       placeholder="Nom, Email, CIN..."
+                       value="@Model.SearchTerm"
+                       onkeypress="if(event.keyCode == 13) this.form.submit()" />
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+        <div class="table-header">
+            <h3 class="table-title">
+                <i class="fas fa-list"></i>
+                Liste des Abonnements
+            </h3>
+        </div>
+
+        <div class="table-body">
+            @if (Model.AllSubscriptions.Any())
+            {
+                <table class="subscriptions-table">
+                    <thead>
+                        <tr>
+                            <th>Référence</th>
+                            <th>Utilisateur</th>
+                            <th>Type</th>
+                            <th>Prix</th>
+                            <th>Statut</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var sub in Model.AllSubscriptions)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="subscription-ref">@sub.SubscriptionReference</span><br>
+                                    <small>@sub.SeasonName</small>
+                                </td>
+                                <td>
+                                    <div class="user-info">
+                                        <span class="user-name">@sub.UserName</span>
+                                        <span class="user-email">@sub.UserEmail</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span>@sub.TypeName</span><br>
+                                    <span class="category-badge">@sub.Category</span>
+                                </td>
+                                <td>
+                                    <strong>@sub.Price.ToString("N2") MAD</strong>
+                                </td>
+                                <td>
+                                    @switch (sub.Status)
+                                    {
+                                        case "Active":
+                                            <span class="badge badge-active">
+                                                <i class="fas fa-check-circle"></i> Actif
+                                            </span>
+                                            break;
+                                        case "Pending":
+                                            <span class="badge badge-pending">
+                                                <i class="fas fa-clock"></i> En attente
+                                            </span>
+                                            break;
+                                        case "Cancelled":
+                                            <span class="badge badge-cancelled">
+                                                <i class="fas fa-times-circle"></i> Annulé
+                                            </span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @sub.CreatedAt.ToString("dd/MM/yy")<br>
+                                    @if (sub.ExpiryDate.HasValue)
+                                    {
+                                        <small>Exp: @sub.ExpiryDate.Value.ToString("dd/MM/yy")</small>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="table-actions">
+                                        <a href="/Admin/ViewSubscription/@sub.SubscriptionId"
+                                           class="btn-action btn-view" title="Voir">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+
+                                        @if (sub.Status == "Pending")
+                                        {
+                                            <form method="post" asp-page-handler="ActivateSubscription" style="display: inline;">
+                                                <input type="hidden" name="subscriptionId" value="@sub.SubscriptionId" />
+                                                <button type="submit" class="btn-action btn-activate" title="Activer">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            </form>
+                                        }
+
+                                        @if (sub.Status != "Cancelled")
+                                        {
+                                            <form method="post" asp-page-handler="CancelSubscription" style="display: inline;">
+                                                <input type="hidden" name="subscriptionId" value="@sub.SubscriptionId" />
+                                                <button type="submit" class="btn-action btn-cancel" title="Annuler"
+                                                        onclick="return confirm('Annuler cet abonnement ?')">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-inbox" style="font-size: 32px; margin-bottom: 10px;"></i>
+                    <p>Aucun abonnement trouvé</p>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <div class="pagination">
+                @if (Model.CurrentPage > 1)
+                {
+                    <a href="?page=@(Model.CurrentPage - 1)&status=@Model.StatusFilter&category=@Model.CategoryFilter&search=@Model.SearchTerm"
+                       class="page-btn">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                }
+
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    if (i == Model.CurrentPage)
+                    {
+                        <span class="page-btn active">@i</span>
+                    }
+                    else if (i >= Model.CurrentPage - 2 && i <= Model.CurrentPage + 2)
+                    {
+                        <a href="?page=@i&status=@Model.StatusFilter&category=@Model.CategoryFilter&search=@Model.SearchTerm"
+                           class="page-btn">@i</a>
+                    }
+                }
+
+                @if (Model.CurrentPage < Model.TotalPages)
+                {
+                    <a href="?page=@(Model.CurrentPage + 1)&status=@Model.StatusFilter&category=@Model.CategoryFilter&search=@Model.SearchTerm"
+                       class="page-btn">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,303 @@
+﻿@page
+@using Wydad_AC_Ticketing.Models
+@model Wydad_AC_Ticketing.Pages.User.UserListeMatchModel
+@{
+    ViewData["Title"] = "Matchs - Wydad AC Ticketing";
+
+    // Filtrer les matchs futurs (déjà fait dans le modèle)
+    var matchs = Model.Matches ?? new List<Match>();
+    var competitions = Model.Competitions ?? new List<Competition>();
+    var zoneprix = Model.MatchZonePrices ?? new List<MatchZonePrice>();
+}
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+    <link rel="stylesheet" href="~/css/matchs.css" asp-append-version="true">
+}
+<main class="matches-page">
+    <h1 class="page-title">Matchs – Réservez votre place</h1>
+
+    <div class="filters-section">
+        <div class="filter-group">
+            <label for="search">
+                <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                Rechercher une équipe
+            </label>
+            <input type="text" id="search" placeholder="Ex: Raja, Casablanca..." class="filter-input">
+        </div>
+
+        <div class="filter-group">
+            <label for="competition">
+                <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <line x1="4" y1="6" x2="20" y2="6"></line>
+                    <line x1="4" y1="12" x2="20" y2="12"></line>
+                    <line x1="4" y1="18" x2="20" y2="18"></line>
+                </svg>
+                Compétition
+            </label>
+            <select id="competition" class="filter-select">
+                <option value="">Toutes les compétitions</option>
+                @foreach (var competition in competitions)
+                {
+                    <option value="@competition.id">@competition.name</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <div class="swiper-container">
+        <div class="swiper mySwiper">
+            <div class="swiper-wrapper">
+                @foreach (var match in matchs)
+                {
+                    var zoneThisMatch = zoneprix.Where(z => z.MatchId == match.Id).ToList();
+
+                    <!-- MATCH -->
+                    <div class="swiper-slide"
+                         data-competition="@match.Competition.id"
+                         data-teams="@match.TeamHome.ShortName.ToLower() @match.TeamVisitor.ShortName.ToLower()">
+                        <div class="match-card">
+                            <div class="match-header-image">
+                                @if (match.Photo != null && match.Photo.Length > 0)
+                                {
+                                    <img src="data:image/jpeg;base64,@Convert.ToBase64String(match.Photo)"
+                                         class="header-img"
+                                         alt="@match.TeamHome.ShortName vs @match.TeamVisitor.ShortName">
+                                }
+                                else
+                                {
+                                    <!-- Image par défaut si aucune photo n'est disponible -->
+                                    <div class="header-img placeholder">
+                                        <i class="fas fa-futbol"></i>
+                                    </div>
+                                }
+                                <div class="header-overlay"></div>
+
+                                @{
+                                    // Logique pour déterminer si le match est complet
+                                    var availableZones = zoneThisMatch.Where(z => z.Status == "Available").ToList();
+                                    var soldOutZones = zoneThisMatch.Where(z => z.Status == "SoldOut").ToList();
+                                    var disabledZones = zoneThisMatch.Where(z => z.Status == "Disabled").ToList();
+
+                                    var isAvailable = availableZones.Any();
+                                    var isSoldOut = soldOutZones.Any() && !availableZones.Any();
+                                    var isDisabled = disabledZones.Any() && zoneThisMatch.Count > 0 && !availableZones.Any() && !soldOutZones.Any();
+                                }
+
+                                @if (isSoldOut)
+                                {
+                                    <div class="sold-out-stamp">SOLD OUT</div>
+                                }
+                                else if (isDisabled)
+                                {
+                                    <div class="sold-out-stamp">Indisponible</div>
+                                }
+
+                            </div>
+                            <div class="card-body">
+                                <div class="teams-vs">
+                                    <div class="team-logo-wrapper">
+                                        @if (match.TeamHome.Logo != null && match.TeamHome.Logo.Length > 0)
+                                        {
+                                            <img src="data:image/jpeg;base64,@Convert.ToBase64String(match.TeamHome.Logo)"
+                                                 class="team-logo"
+                                                 alt="@match.TeamHome.ShortName">
+                                        }
+                                        else
+                                        {
+                                            <div class="team-logo placeholder">
+                                                <i class="fas fa-tshirt"></i>
+                                            </div>
+                                        }
+                                        <span class="team-name">@match.TeamHome.ShortName</span>
+                                    </div>
+                                    <span class="vs-separator">VS</span>
+                                    <div class="team-logo-wrapper">
+                                        @if (match.TeamVisitor.Logo != null && match.TeamVisitor.Logo.Length > 0)
+                                        {
+                                            <img src="data:image/jpeg;base64,@Convert.ToBase64String(match.TeamVisitor.Logo)"
+                                                 class="team-logo"
+                                                 alt="@match.TeamVisitor.ShortName">
+                                        }
+                                        else
+                                        {
+                                            <div class="team-logo placeholder">
+                                                <i class="fas fa-tshirt"></i>
+                                            </div>
+                                        }
+                                        <span class="team-name">@match.TeamVisitor.ShortName</span>
+                                    </div>
+                                </div>
+                                <p class="match-date">
+                                    <i class="fas fa-calendar"></i>
+                                    @match.MatchDateTime.ToString("dddd, dd MMMM yyyy • HH:mm", new System.Globalization.CultureInfo("fr-FR"))
+                                </p>
+                                <p class="match-stadium">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    @match.MatchLocation
+                                </p>
+
+                                @{
+                                    decimal minPrice = 0;
+                                    if (availableZones.Any())
+                                    {
+                                        // CORRECTION ICI : Utiliser directement les zones disponibles
+                                        minPrice = availableZones.Min(z => z.Price);
+                                    }
+                                    else if (zoneThisMatch.Any())
+                                    {
+                                        // Si pas de zones disponibles, montrer le prix minimum de toutes les zones
+                                        minPrice = zoneThisMatch.Min(z => z.Price);
+                                    }
+                                }
+
+                                @if (minPrice > 0)
+                                {
+                                    <p class="price">À partir de <strong>@minPrice DH</strong></p>
+                                }
+                                else
+                                {
+                                    <p class="price">Prix non disponible</p>
+                                }
+
+                                <!-- Bouton d'achat -->
+                                @if (isAvailable)
+                                {
+                                    int userId = HttpContext.Session.GetInt32("UserId") ?? 0;
+                                    @if (userId == 0)
+                                    {
+                                        <!-- Rediriger vers la page de connexion si l'utilisateur n'est pas connecté -->
+                                        <a href="/User/Login" class="btn">Acheter un ticket</a>
+                                    }
+                                    else
+                                    {
+                                        <!-- Utilisateur connecté, rediriger vers la réservation -->
+                                        <a href="/User/Reservation?matchId=@match.Id&userId=@userId" class="btn">Acheter un ticket</a>
+                                    }
+                                }
+                                else if (isSoldOut)
+                                {
+                                    <button class="btn disabled" disabled>Complet</button>
+                                }
+                                else if (isDisabled)
+                                {
+                                    <button class="btn disabled" disabled>Indisponible</button>
+                                }
+                                else
+                                {
+                                    <button class="btn disabled" disabled>Bientôt disponible</button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+
+            <!-- Navigation -->
+            <div class="swiper-button-next"></div>
+            <div class="swiper-button-prev"></div>
+
+            <!-- Pagination -->
+            <br><br><div class="swiper-pagination"></div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
+    <script>
+        const swiper = new Swiper('.mySwiper', {
+            slidesPerView: 1,
+            spaceBetween: 30,
+            loop: false, // Désactivé pour éviter les problèmes avec le filtrage
+            autoplay: {
+                delay: 3500,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true,
+            },
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true,
+                dynamicBullets: true,
+            },
+            navigation: {
+                nextEl: '.swiper-button-next',
+                prevEl: '.swiper-button-prev',
+            },
+            breakpoints: {
+                640: {
+                    slidesPerView: 1,
+                    spaceBetween: 20,
+                },
+                768: {
+                    slidesPerView: 2,
+                    spaceBetween: 30,
+                },
+                1024: {
+                    slidesPerView: 3,
+                    spaceBetween: 30,
+                },
+            },
+            effect: 'slide',
+            speed: 600,
+            grabCursor: true,
+        });
+
+        // Filter functionality
+        const searchInput = document.getElementById('search');
+        const competitionSelect = document.getElementById('competition');
+        const slides = document.querySelectorAll('.swiper-slide');
+
+        function filterMatches() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            const competitionId = competitionSelect.value;
+
+            let visibleCount = 0;
+
+            slides.forEach(slide => {
+                // Récupérer les données depuis les attributs data
+                const teams = slide.getAttribute('data-teams') || '';
+                const slideCompetition = slide.getAttribute('data-competition') || '';
+
+                // Vérifier les critères de recherche
+                const matchesSearch = searchTerm === '' || teams.includes(searchTerm);
+                const matchesCompetition = competitionId === '' || slideCompetition === competitionId;
+
+                // Afficher ou masquer la slide
+                if (matchesSearch && matchesCompetition) {
+                    slide.style.display = '';
+                    visibleCount++;
+                } else {
+                    slide.style.display = 'none';
+                }
+            });
+
+            // Afficher un message si aucun match ne correspond
+            const existingMessage = document.querySelector('.no-results-message');
+            if (existingMessage) {
+                existingMessage.remove();
+            }
+
+            if (visibleCount === 0) {
+                const message = document.createElement('div');
+                message.className = 'no-results-message';
+                message.style.cssText = 'text-align: center; padding: 40px; color: #666; font-size: 18px;';
+                message.innerHTML = '<i class="fas fa-search"></i><br><br>Aucun match ne correspond à vos critères de recherche.';
+                document.querySelector('.swiper-wrapper').appendChild(message);
+            }
+
+            // Mettre à jour Swiper après filtrage
+            setTimeout(() => {
+                swiper.update();
+                swiper.slideTo(0); // Revenir à la première slide visible
+            }, 100);
+        }
+
+        searchInput.addEventListener('input', filterMatches);
+        competitionSelect.addEventListener('change', filterMatches);
+    </script>
+}
