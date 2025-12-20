@@ -1,0 +1,114 @@
+﻿
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@inject IConfiguration Configuration
+
+@{
+    var connectionString = Configuration.GetConnectionString("DefaultConnection");
+    var isAdmin = HttpContextAccessor.HttpContext?.Session.GetInt32("IsAdmin");
+
+    if (!isAdmin.HasValue || isAdmin.Value != 1)
+    {
+        Context.Response.Redirect("/Account/Login");
+        return;
+    }
+
+    var userId = HttpContextAccessor.HttpContext?.Session.GetInt32("UserId");
+    var user = userId.HasValue ? Wydad_AC_Ticketing.Models.User.GetById(userId.Value, connectionString) : null;
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Panel</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Admin CSS -->
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="admin-body">
+    <div class="admin-wrapper">
+        <!-- Sidebar -->
+        <partial name="_AdminSidebar" />
+
+        <!-- Overlay for mobile -->
+        <div class="overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Header -->
+            <header class="admin-header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="page-title">@ViewData["Title"]</h1>
+                </div>
+
+                <div class="header-right">
+                    <div class="admin-search">
+                        <input type="text" class="search-input" placeholder="Rechercher...">
+                        <i class="fas fa-search search-icon"></i>
+                    </div>
+
+                    <div class="user-menu">
+                        <div class="user-avatar">
+                            @if (user != null)
+                            {
+                                @user.Prenom[0]
+                                @user.Nom[0]
+                            }
+                        </div>
+                        <div class="user-info">
+                            <span class="user-name">@user?.NomComplet()</span>
+                            <span class="user-role">Administrateur</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <div class="admin-content">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script>
+        // Toggle sidebar on mobile
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.querySelector('.admin-sidebar').classList.toggle('active');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        });
+
+        // Close sidebar when clicking overlay
+        document.getElementById('sidebarOverlay').addEventListener('click', function() {
+            this.classList.remove('active');
+            document.querySelector('.admin-sidebar').classList.remove('active');
+        });
+
+        // Set active menu item
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname.toLowerCase();
+            const menuLinks = document.querySelectorAll('.menu-link');
+
+            menuLinks.forEach(link => {
+                const href = link.getAttribute('href')?.toLowerCase();
+                if (href && currentPath.includes(href)) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

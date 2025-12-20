@@ -2,81 +2,952 @@
 @model Wydad_AC_Ticketing.Pages.Admin.AddMatchZonePriceModel
 @{
     ViewData["Title"] = "Ajouter Prix Zone Match";
+    Layout = "_AdminLayout";
 }
 
-@if (!string.IsNullOrEmpty(Model.SuccessMessage))
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @Model.SuccessMessage
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
+@section Styles {
+    <style>
+        :root {
+            --admin-primary: #63212c;
+            --admin-primary-hover: #4a1820;
+            --admin-secondary: #e2e8f0;
+            --admin-secondary-hover: #cbd5e1;
+            --admin-text: #1e293b;
+            --admin-text-light: #64748b;
+            --admin-border: #cbd5e1;
+            --admin-success: #10b981;
+            --admin-danger: #ef4444;
+            --admin-warning: #f59e0b;
+            --admin-background: #f8fafc;
+            --admin-card-bg: #ffffff;
+        }
 
-@if (!string.IsNullOrEmpty(Model.ErrorMessage))
-{
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @Model.ErrorMessage
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
+        .admin-form-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            background: var(--admin-background);
+            min-height: 100vh;
+        }
 
-<form method="post" class="mt-4">
-    <div class="mb-3">
-        <label asp-for="Input.MatchId" class="form-label">Match *</label>
-        <select asp-for="Input.MatchId" class="form-select" required>
-            <option value="">-- Sélectionner un match --</option>
-            @if (Model.matches != null)
-            {
-                foreach (var match in Model.matches)
-                {
-                    <option value="@match.Id">
-                        @match.TeamHome.ShortName vs @match.TeamVisitor.ShortName - @match.MatchDateTime.ToString("dd/MM/yyyy HH:mm")
-                    </option>
-                }
+        .form-header {
+            margin-bottom: 40px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .form-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--admin-text);
+            margin-bottom: 12px;
+            position: relative;
+            display: inline-block;
+        }
+
+            .form-title::after {
+                content: '';
+                position: absolute;
+                bottom: -10px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 60px;
+                height: 4px;
+                background: var(--admin-primary);
+                border-radius: 2px;
             }
-        </select>
-        <span asp-validation-for="Input.MatchId" class="text-danger"></span>
-    </div>
 
-    <div class="mb-3">
-        <label asp-for="Input.ZoneStadeId" class="form-label">Zone *</label>
-        <select asp-for="Input.ZoneStadeId" class="form-select" required>
-            <option value="">-- Sélectionner une zone --</option> <!-- Correction ici -->
-            @if (Model.zoneStades != null)
-            {
-                foreach (var zone in Model.zoneStades)
-                {
-                    <option value="@zone.Id">
-                        @zone.Name - @zone.type - @zone.Capacity places
-                    </option>
-                }
+        .form-subtitle {
+            color: var(--admin-text-light);
+            font-size: 16px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 20px auto 0;
+        }
+
+        /* Match Selection Preview */
+        .match-preview-section {
+            background: linear-gradient(135deg, #63212c 0%, #8a3a47 100%);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(99, 33, 44, 0.2);
+            display: none;
+        }
+
+            .match-preview-section.active {
+                display: block;
+                animation: fadeIn 0.5s ease;
             }
-        </select>
-        <span asp-validation-for="Input.ZoneStadeId" class="text-danger"></span> <!-- Correction ici -->
+
+       
+
+        .match-preview-title {
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .match-preview-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .match-team {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .team-logo-container {
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .team-logo {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .team-name {
+            font-weight: 700;
+            font-size: 16px;
+            text-align: center;
+            color: var(--admin-text);
+        }
+
+        .vs-container {
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .vs-text {
+            font-size: 36px;
+            font-weight: 800;
+            color: white;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .vs-label {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .match-info {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .match-info-item {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 5px;
+        }
+
+        /* Alerts */
+        .alert-container {
+            margin-bottom: 30px;
+        }
+
+        .alert {
+            border-radius: 12px;
+            padding: 18px 24px;
+            margin-bottom: 20px;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+      
+
+        .alert-success {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+            border-left: 5px solid var(--admin-success);
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: #7f1d1d;
+            border-left: 5px solid var(--admin-danger);
+        }
+
+        .alert i {
+            font-size: 20px;
+        }
+
+        /* Form Container */
+        .form-container {
+            background: var(--admin-card-bg);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--admin-border);
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+        }
+
+        .form-section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--admin-text);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--admin-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+            .form-section-title i {
+                color: var(--admin-primary);
+                font-size: 22px;
+            }
+
+        /* Searchable Select */
+        .searchable-select-container {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .searchable-select {
+            width: 100%;
+            padding: 14px 50px 14px 20px;
+            border: 2px solid var(--admin-border);
+            border-radius: 10px;
+            font-size: 15px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 18px;
+        }
+
+            .searchable-select:focus {
+                border-color: var(--admin-primary);
+                box-shadow: 0 0 0 3px rgba(99, 33, 44, 0.1);
+                outline: none;
+            }
+
+        .searchable-select-search {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid var(--admin-border);
+            border-radius: 10px;
+            font-size: 15px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+            .searchable-select-search:focus {
+                border-color: var(--admin-primary);
+                box-shadow: 0 0 0 3px rgba(99, 33, 44, 0.1);
+                outline: none;
+            }
+
+            .searchable-select-search.active {
+                display: block;
+            }
+
+        .searchable-select-options {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 2px solid var(--admin-border);
+            border-radius: 10px;
+            background: white;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+            .searchable-select-options.active {
+                display: block;
+                animation: fadeInUp 0.3s ease;
+            }
+
+       
+
+        .select-option {
+            padding: 14px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid var(--admin-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+            .select-option:last-child {
+                border-bottom: none;
+            }
+
+            .select-option:hover {
+                background: rgba(99, 33, 44, 0.05);
+            }
+
+            .select-option.selected {
+                background: rgba(99, 33, 44, 0.1);
+                font-weight: 600;
+                color: var(--admin-primary);
+            }
+
+        .option-match {
+            flex: 1;
+        }
+
+        .option-match-teams {
+            font-weight: 600;
+            color: var(--admin-text);
+            margin-bottom: 4px;
+        }
+
+        .option-match-details {
+            font-size: 13px;
+            color: var(--admin-text-light);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option-zone {
+            flex: 1;
+        }
+
+        .option-zone-name {
+            font-weight: 600;
+            color: var(--admin-text);
+            margin-bottom: 4px;
+        }
+
+        .option-zone-details {
+            font-size: 13px;
+            color: var(--admin-text-light);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--admin-primary);
+            flex-shrink: 0;
+        }
+
+        .validation-help {
+            font-size: 13px;
+            color: var(--admin-text-light);
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .required-field::after {
+            content: ' *';
+            color: var(--admin-danger);
+            font-weight: bold;
+        }
+
+        /* Price Input */
+        .price-input-container {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .price-input {
+            width: 90%;
+            padding: 14px 20px 14px 50px;
+            border: 2px solid var(--admin-border);
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .price-input:focus {
+                border-color: var(--admin-primary);
+                box-shadow: 0 0 0 3px rgba(99, 33, 44, 0.1);
+                outline: none;
+            }
+
+        .price-currency {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: 600;
+            color: var(--admin-primary);
+            font-size: 16px;
+        }
+
+        /* Status Select */
+        .status-select-container {
+            margin-bottom: 25px;
+        }
+
+        .status-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .status-option {
+            padding: 16px;
+            border: 2px solid var(--admin-border);
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .status-option:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            }
+
+            .status-option.selected {
+                border-color: var(--admin-primary);
+                background: rgba(99, 33, 44, 0.05);
+                box-shadow: 0 4px 15px rgba(99, 33, 44, 0.15);
+            }
+
+        .status-icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .status-option.available .status-icon {
+            color: var(--admin-success);
+        }
+
+        .status-option.soldout .status-icon {
+            color: var(--admin-warning);
+        }
+
+        .status-option.disabled .status-icon {
+            color: var(--admin-danger);
+        }
+
+        .status-name {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .status-description {
+            font-size: 12px;
+            color: var(--admin-text-light);
+        }
+
+        /* Form Actions */
+        .form-actions {
+            display: flex;
+            gap: 20px;
+            padding-top: 30px;
+            border-top: 2px solid var(--admin-border);
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: none;
+            cursor: pointer;
+            min-width: 160px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--admin-primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 33, 44, 0.3);
+        }
+
+            .btn-primary:hover {
+                background: var(--admin-primary-hover);
+                transform: translateY(-3px);
+                box-shadow: 0 6px 20px rgba(99, 33, 44, 0.4);
+            }
+
+        .btn-secondary {
+            background: var(--admin-secondary);
+            color: var(--admin-text);
+        }
+
+            .btn-secondary:hover {
+                background: var(--admin-secondary-hover);
+                transform: translateY(-3px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            }
+
+        .text-danger {
+            font-size: 13px;
+            margin-top: 8px;
+            display: block;
+            color: var(--admin-danger);
+        }
+
+    </style>
+}
+
+<div class="admin-form-container">
+    <!-- Header -->
+    <div class="form-header">
+        <h1 class="form-title">Ajouter un Prix de Zone</h1>
+        <p class="form-subtitle">Définissez les prix pour chaque zone du stade selon le match sélectionné</p>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Input.Price" class="form-label">Prix (en MAD) *</label>
-        <input asp-for="Input.Price" type="number" step="0.01" min="0.01" class="form-control" required />
-        <span asp-validation-for="Input.Price" class="text-danger"></span>
+    <!-- Alerts -->
+    <div class="alert-container">
+        @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                <div>@Model.SuccessMessage</div>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div>@Model.ErrorMessage</div>
+            </div>
+        }
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Input.Status" class="form-label">Statut</label>
-        <select asp-for="Input.Status" class="form-select">
-            <option value="Available">Disponible</option>
-            <option value="SoldOut">Sold Out</option>
-            <option value="Disabled">Désactivé</option>
-        </select>
-        <span asp-validation-for="Input.Status" class="text-danger"></span>
+    <!-- Match Preview -->
+    <div class="match-preview-section" id="matchPreview">
+        <h4 class="match-preview-title">
+            <i class="fas fa-eye"></i>
+            Aperçu du Match
+        </h4>
+        <div class="match-preview-grid">
+            <div class="match-team" id="homeTeamPreview">
+                <div class="team-logo-container">
+                    <i class="fas fa-question-circle" style="font-size: 40px; color: #cbd5e1;"></i>
+                </div>
+                <div class="team-name">Équipe Domicile</div>
+            </div>
+
+            <div class="vs-container">
+                <div class="vs-text">VS</div>
+                <div class="vs-label">Prochain Match</div>
+            </div>
+
+            <div class="match-team" id="awayTeamPreview">
+                <div class="team-logo-container">
+                    <i class="fas fa-question-circle" style="font-size: 40px; color: #cbd5e1;"></i>
+                </div>
+                <div class="team-name">Équipe Visiteuse</div>
+            </div>
+        </div>
+        <div class="match-info">
+            <div class="match-info-item" id="matchDate">Date: Non définie</div>
+            <div class="match-info-item" id="matchStadium">Stade: Non défini</div>
+            <div class="match-info-item" id="matchCompetition">Compétition: Non définie</div>
+        </div>
     </div>
 
-    <button type="submit" class="btn btn-primary">Ajouter le Prix de la Zone</button>
-    <a href="/Admin/MatchZonePrices" class="btn btn-secondary">Voir tous les prix</a>
-</form>
+    <!-- Form -->
+    <form method="post" class="form-container">
+        <!-- Match Selection -->
+        <div class="form-section">
+            <h3 class="form-section-title">
+                <i class="fas fa-futbol"></i>
+                Sélection du Match
+            </h3>
+
+            <div class="searchable-select-container">
+                <label class="form-label required-field">Match</label>
+                <select asp-for="Input.MatchId" class="searchable-select" id="matchSelect" required>
+                    <option value="">-- Sélectionner un match --</option>
+                    @if (Model.matches != null)
+                    {
+                        foreach (var match in Model.matches)
+                        {
+                            <option value="@match.Id"
+                                    data-home-team="@match.TeamHome?.Name"
+                                    data-home-short="@match.TeamHome?.ShortName"
+                                    data-away-team="@match.TeamVisitor?.Name"
+                                    data-away-short="@match.TeamVisitor?.ShortName"
+                                    data-date="@match.MatchDateTime.ToString("dd/MM/yyyy HH:mm")"
+                                    data-stadium="@match.MatchLocation"
+                                    data-competition="@match.Competition?.name">
+                                @match.TeamHome?.ShortName vs @match.TeamVisitor?.ShortName - @match.MatchDateTime.ToString("dd/MM/yyyy HH:mm")
+                            </option>
+                        }
+                    }
+                </select>
+                <input type="text" class="searchable-select-search" id="matchSearch" placeholder="Rechercher un match...">
+                <div class="searchable-select-options" id="matchOptions">
+                    @if (Model.matches != null)
+                    {
+                        foreach (var match in Model.matches)
+                        {
+                            <div class="select-option" data-value="@match.Id"
+                                 data-home-team="@match.TeamHome?.Name"
+                                 data-home-short="@match.TeamHome?.ShortName"
+                                 data-away-team="@match.TeamVisitor?.Name"
+                                 data-away-short="@match.TeamVisitor?.ShortName"
+                                 data-date="@match.MatchDateTime.ToString("dd/MM/yyyy HH:mm")"
+                                 data-stadium="@match.MatchLocation"
+                                 data-competition="@match.Competition?.name">
+                                <div class="option-icon">
+                                    <i class="fas fa-futbol"></i>
+                                </div>
+                                <div class="option-match">
+                                    <div class="option-match-teams">@match.TeamHome?.ShortName vs @match.TeamVisitor?.ShortName</div>
+                                    <div class="option-match-details">
+                                        <span><i class="far fa-calendar-alt"></i> @match.MatchDateTime.ToString("dd/MM/yyyy HH:mm")</span>
+                                        <span><i class="fas fa-map-marker-alt"></i> @match.MatchLocation</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+                <span asp-validation-for="Input.MatchId" class="text-danger"></span>
+                <div class="validation-help">Sélectionnez le match pour lequel vous souhaitez définir un prix de zone</div>
+            </div>
+        </div>
+
+        <!-- Zone Selection -->
+        <div class="form-section">
+            <h3 class="form-section-title">
+                <i class="fas fa-map-marked-alt"></i>
+                Sélection de la Zone
+            </h3>
+
+            <div class="searchable-select-container">
+                <label class="form-label required-field">Zone du Stade</label>
+                <select asp-for="Input.ZoneStadeId" class="searchable-select" id="zoneSelect" required>
+                    <option value="">-- Sélectionner une zone --</option>
+                    @if (Model.zoneStades != null)
+                    {
+                        foreach (var zone in Model.zoneStades)
+                        {
+                            <option value="@zone.Id"
+                                    data-name="@zone.Name"
+                                    data-type="@zone.type"
+                                    data-capacity="@zone.Capacity">
+                                @zone.Name - @zone.type - @zone.Capacity places
+                            </option>
+                        }
+                    }
+                </select>
+                <input type="text" class="searchable-select-search" id="zoneSearch" placeholder="Rechercher une zone...">
+                <div class="searchable-select-options" id="zoneOptions">
+                    @if (Model.zoneStades != null)
+                    {
+                        foreach (var zone in Model.zoneStades)
+                        {
+                            <div class="select-option" data-value="@zone.Id"
+                                 data-name="@zone.Name"
+                                 data-type="@zone.type"
+                                 data-capacity="@zone.Capacity">
+                                <div class="option-icon">
+                                    <i class="fas fa-chair"></i>
+                                </div>
+                                <div class="option-zone">
+                                    <div class="option-zone-name">@zone.Name</div>
+                                    <div class="option-zone-details">
+                                        <span><i class="fas fa-tag"></i> @zone.type</span>
+                                        <span><i class="fas fa-users"></i> @zone.Capacity places</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+                <span asp-validation-for="Input.ZoneStadeId" class="text-danger"></span>
+                <div class="validation-help">Sélectionnez la zone du stade pour laquelle vous définissez le prix</div>
+            </div>
+        </div>
+
+        <!-- Price Input -->
+        <div class="form-section">
+            <h3 class="form-section-title">
+                <i class="fas fa-money-bill-wave"></i>
+                Définition du Prix
+            </h3>
+
+            <div class="price-input-container">
+                <label asp-for="Input.Price" class="form-label required-field">Prix</label>
+                <input asp-for="Input.Price" type="number" step="0.01" min="0.01" class="form-control price-input" placeholder="MAD" required />
+                <span asp-validation-for="Input.Price" class="text-danger"></span>
+                <div class="validation-help">Entrez le prix en dirhams marocains (MAD). Minimum: 0.01 MAD</div>
+            </div>
+        </div>
+
+        <!-- Status Selection -->
+        <div class="form-section">
+            <h3 class="form-section-title">
+                <i class="fas fa-info-circle"></i>
+                Statut de la Zone
+            </h3>
+
+            <div class="status-select-container">
+                <input type="hidden" asp-for="Input.Status" id="statusInput" value="Available" />
+
+                <div class="status-options">
+                    <div class="status-option available @(Model.Input?.Status == "Available" ? "selected" : "")" data-status="Available">
+                        <div class="status-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="status-name">Disponible</div>
+                        <div class="status-description">Tickets en vente</div>
+                    </div>
+
+                    <div class="status-option soldout @(Model.Input?.Status == "SoldOut" ? "selected" : "")" data-status="SoldOut">
+                        <div class="status-icon">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <div class="status-name">Sold Out</div>
+                        <div class="status-description">Plus de places</div>
+                    </div>
+
+                    <div class="status-option disabled @(Model.Input?.Status == "Disabled" ? "selected" : "")" data-status="Disabled">
+                        <div class="status-icon">
+                            <i class="fas fa-ban"></i>
+                        </div>
+                        <div class="status-name">Désactivé</div>
+                        <div class="status-description">Non disponible</div>
+                    </div>
+                </div>
+
+                <span asp-validation-for="Input.Status" class="text-danger"></span>
+                <div class="validation-help">Définissez le statut de vente pour cette zone</div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-plus-circle"></i>
+                Ajouter le Prix
+            </button>
+            <a href="/Admin/AccueilAdmin" class="btn btn-secondary">
+                <i class="fas fa-list"></i>
+                Voir tous les prix
+            </a>
+            <a href="/Admin" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Retour à l'Admin
+            </a>
+        </div>
+    </form>
+</div>
 
 @section Scripts {
-   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.3/jquery.validate.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize searchable selects
+            function initializeSearchableSelect(selectId, searchId, optionsId, onSelect) {
+                const select = document.getElementById(selectId);
+                const search = document.getElementById(searchId);
+                const options = document.getElementById(optionsId);
+                const optionsList = options.querySelectorAll('.select-option');
+
+                // Show search and options on select click
+                select.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    search.classList.add('active');
+                    options.classList.add('active');
+                    search.focus();
+                });
+
+                // Filter options based on search
+                search.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+
+                    optionsList.forEach(option => {
+                        const text = option.textContent.toLowerCase();
+                        if (text.includes(searchTerm)) {
+                            option.style.display = '';
+                        } else {
+                            option.style.display = 'none';
+                        }
+                    });
+                });
+
+                // Handle option selection
+                optionsList.forEach(option => {
+                    option.addEventListener('click', function() {
+                        const value = this.getAttribute('data-value');
+                        const text = this.querySelector('.option-match-teams')?.textContent ||
+                                     this.querySelector('.option-zone-name')?.textContent;
+
+                        select.value = value;
+
+                        // Update UI
+                        optionsList.forEach(opt => opt.classList.remove('selected'));
+                        this.classList.add('selected');
+
+                        // Hide search and options
+                        search.classList.remove('active');
+                        options.classList.remove('active');
+                        search.value = '';
+
+                        // Clear filter
+                        optionsList.forEach(opt => opt.style.display = '');
+
+                        // Call onSelect callback with option data
+                        if (onSelect) {
+                            const data = {};
+                            this.getAttributeNames().forEach(attr => {
+                                if (attr.startsWith('data-')) {
+                                    data[attr.replace('data-', '')] = this.getAttribute(attr);
+                                }
+                            });
+                            onSelect(data);
+                        }
+                    });
+                });
+
+                // Close options when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!select.contains(e.target) && !options.contains(e.target) && !search.contains(e.target)) {
+                        search.classList.remove('active');
+                        options.classList.remove('active');
+                        search.value = '';
+                        optionsList.forEach(opt => opt.style.display = '');
+                    }
+                });
+            }
+
+            // Initialize match select
+            initializeSearchableSelect('matchSelect', 'matchSearch', 'matchOptions', function(matchData) {
+                updateMatchPreview(matchData);
+            });
+
+            // Initialize zone select
+            initializeSearchableSelect('zoneSelect', 'zoneSearch', 'zoneOptions', function(zoneData) {
+                console.log('Zone sélectionnée:', zoneData);
+            });
+
+            // Status selection
+            const statusOptions = document.querySelectorAll('.status-option');
+            const statusInput = document.getElementById('statusInput');
+
+            statusOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    const status = this.getAttribute('data-status');
+
+                    // Update selection
+                    statusOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+
+                    // Update hidden input
+                    statusInput.value = status;
+                });
+            });
+
+            // Update match preview
+            function updateMatchPreview(matchData) {
+                const previewSection = document.getElementById('matchPreview');
+                const homeTeam = document.getElementById('homeTeamPreview');
+                const awayTeam = document.getElementById('awayTeamPreview');
+                const matchDate = document.getElementById('matchDate');
+                const matchStadium = document.getElementById('matchStadium');
+                const matchCompetition = document.getElementById('matchCompetition');
+
+                // Show preview section
+                previewSection.classList.add('active');
+
+                // Update team names
+                homeTeam.querySelector('.team-name').textContent = matchData.homeTeam || 'Équipe Domicile';
+                awayTeam.querySelector('.team-name').textContent = matchData.awayTeam || 'Équipe Visiteuse';
+
+                // Update match info
+                matchDate.textContent = `Date: ${matchData.date || 'Non définie'}`;
+                matchStadium.textContent = `Stade: ${matchData.stadium || 'Non défini'}`;
+                matchCompetition.textContent = `Compétition: ${matchData.competition || 'Non définie'}`;
+
+                // Add short names if available
+                if (matchData.homeShort) {
+                    homeTeam.querySelector('.team-name').textContent = `${matchData.homeTeam} (${matchData.homeShort})`;
+                }
+                if (matchData.awayShort) {
+                    awayTeam.querySelector('.team-name').textContent = `${matchData.awayTeam} (${matchData.awayShort})`;
+                }
+            }
+
+            // Price input validation
+            const priceInput = document.querySelector('input[type="number"]');
+            priceInput.addEventListener('input', function() {
+                if (this.value < 0.01) {
+                    this.value = 0.01;
+                }
+            });
+
+            // Form validation
+            const form = document.querySelector('form');
+            form.addEventListener('submit', function(e) {
+                const matchSelect = document.getElementById('matchSelect');
+                const zoneSelect = document.getElementById('zoneSelect');
+
+                if (!matchSelect.value || !zoneSelect.value) {
+                    e.preventDefault();
+                    alert('Veuillez sélectionner un match et une zone avant de soumettre le formulaire.');
+                    return false;
+                }
+
+                return true;
+            });
+        });
+    </script>
 }

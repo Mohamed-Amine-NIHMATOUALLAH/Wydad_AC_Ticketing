@@ -1,4 +1,4 @@
-// ManageSubscriptions.cshtml.cs
+// Pages/Admin/ManageSubscriptions.cshtml.cs
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Wydad_AC_Ticketing.DATA;
@@ -41,7 +41,7 @@ namespace Wydad_AC_Ticketing.Pages.Admin
         {
             if (NewPrice <= 0)
             {
-                ErrorMessage = "Le prix doit être supérieur à 0";
+                ErrorMessage = "Le prix doit être supérieur à 0.";
                 LoadData();
                 return Page();
             }
@@ -50,12 +50,12 @@ namespace Wydad_AC_Ticketing.Pages.Admin
 
             if (success)
             {
-                SuccessMessage = "Prix mis à jour avec succès";
+                SuccessMessage = "Prix mis à jour avec succès.";
                 _logger.LogInformation($"Prix mis à jour pour le type {TypeId}: {NewPrice} MAD");
             }
             else
             {
-                ErrorMessage = "Erreur lors de la mise à jour du prix";
+                ErrorMessage = "Erreur lors de la mise à jour du prix.";
             }
 
             return RedirectToPage();

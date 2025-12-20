@@ -2,91 +2,971 @@
 @using Wydad_AC_Ticketing.Services
 @model Wydad_AC_Ticketing.Pages.Admin.ListeMatchModel
 @{
-    var matches = Model.Matches;
+    ViewData["Title"] = "Gestion des Matchs";
+    Layout = "_AdminLayout";
 }
 
-<h2>Liste des Matchs (@matches?.Count ?? 0)</h2>
-
-<form method="post">
-    <button type="submit" name="Input.Action" value="AddMatch">Ajouter Match</button>
-</form>
-<table>
-    <tr style="background:#f2f2f2; font-weight:bold; text-align:center;">
-        <th>Compétition</th>
-        <th>Équipe Domicile</th>
-        <th>VS</th>
-        <th>Équipe Visiteur</th>
-        <th>Date & Heure</th>
-        <th>Lieu</th>
-    </tr>
-
-    @if (matches != null && matches.Any())
-    {
-        foreach (var match in matches)
-        {
-            <tr>
-                <!-- COMPETITION -->
-                <td>
-                    @if (match.Competition.logo is byte[] compLogo && compLogo.Length > 0)
-                    {
-                        var compMime = (compLogo[0] == 0xFF && compLogo[1] == 0xD8) ? "image/jpeg" : "image/png";
-                        <img src="data:@compMime;base64,@Convert.ToBase64String(compLogo)"
-                             style="max-height:60px; max-width:90px;" />
-                    }
-                    @match.Competition.name
-                </td>
-
-                <!-- TEAM HOME -->
-                <td>
-                    @if (match.TeamHome.Logo is byte[] homeLogo && homeLogo.Length > 0)
-                    {
-                        var homeMime = (homeLogo[0] == 0xFF && homeLogo[1] == 0xD8) ? "image/jpeg" : "image/png";
-                        <img src="data:@homeMime;base64,@Convert.ToBase64String(homeLogo)"
-                             style="max-height:50px; max-width:70px;" />
-                    }
-                    @match.TeamHome.Name
-                </td>
-
-                <td><b>VS</b></td>
-
-                <!-- TEAM VISITOR -->
-                <td>
-                    @if (match.TeamVisitor.Logo is byte[] visitorLogo && visitorLogo.Length > 0)
-                    {
-                        var visitorMime = (visitorLogo[0] == 0xFF && visitorLogo[1] == 0xD8) ? "image/jpeg" : "image/png";
-                        <img src="data:@visitorMime;base64,@Convert.ToBase64String(visitorLogo)"
-                             style="max-height:50px; max-width:70px;" />
-                    }
-                    @match.TeamVisitor.Name
-                </td>
-
-                <!-- DATE -->
-                <td>
-                    @match.MatchDateTime.ToString("dd/MM/yyyy HH:mm")
-                </td>
-
-                <!-- LOCATION -->
-                <td>
-                    @match.MatchLocation
-                </td>
-
-                <!-- ACTIONS -->
-                <td>
-                    <form method="post">
-                        <input type="hidden" name="Input.MatchId" value="@match.Id" />
-                        <button type="submit" name="Input.Action" value="UpdateMatch">Modifier</button>
-                        <button type="submit" name="Input.Action" value="deleteMatch">Supprimer</button>
-                    </form>
-                </td>
-            </tr>
+@section Styles {
+    <style>
+        :root {
+            --admin-primary: #e60026;
+            --admin-primary-hover: #cc0022;
+            --admin-secondary: #f8f9fa;
+            --admin-secondary-hover: #e9ecef;
+            --admin-text: #212529;
+            --admin-text-light: #6c757d;
+            --admin-border: #dee2e6;
+            --admin-success: #28a745;
+            --admin-danger: #dc3545;
+            --admin-warning: #ffc107;
+            --admin-info: #17a2b8;
+            --admin-background: #f8f9fa;
+            --admin-card-bg: #ffffff;
+            --admin-shadow: 0 4px 20px rgba(230, 0, 38, 0.1);
+            --admin-radius: 12px;
         }
+
+        .matches-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .page-header {
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            background: white;
+            padding: 25px;
+            border-radius: var(--admin-radius);
+            box-shadow: var(--admin-shadow);
+            border-left: 5px solid var(--admin-primary);
+        }
+
+        .page-title-section {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--admin-text);
+            margin-bottom: 8px;
+            position: relative;
+            display: inline-block;
+        }
+
+            .page-title::after {
+                content: '';
+                position: absolute;
+                bottom: -10px;
+                left: 0;
+                width: 60px;
+                height: 4px;
+                background: var(--admin-primary);
+                border-radius: 2px;
+            }
+
+        .page-subtitle {
+            color: var(--admin-text-light);
+            font-size: 16px;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        .match-count {
+            display: inline-flex;
+            align-items: center;
+            background: var(--admin-primary);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-left: 15px;
+            box-shadow: 0 2px 8px rgba(230, 0, 38, 0.3);
+        }
+
+        /* Actions */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--admin-primary) 0%, #ff2a4a 100%);
+            color: white;
+            border: 2px solid var(--admin-primary);
+        }
+
+            .btn-primary:hover {
+                background: linear-gradient(135deg, var(--admin-primary-hover) 0%, #e60026 100%);
+                transform: translateY(-2px);
+                box-shadow: 0 6px 15px rgba(230, 0, 38, 0.3);
+            }
+
+            .btn-primary:active {
+                transform: translateY(0);
+            }
+
+        .btn-secondary {
+            background: white;
+            color: var(--admin-primary);
+            border: 2px solid var(--admin-primary);
+        }
+
+            .btn-secondary:hover {
+                background: var(--admin-primary);
+                color: white;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(230, 0, 38, 0.2);
+            }
+
+        /* Stats Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--admin-radius);
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: var(--admin-shadow);
+            border: 2px solid white;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                border-color: var(--admin-primary);
+                box-shadow: 0 8px 25px rgba(230, 0, 38, 0.15);
+            }
+
+            .stat-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 5px;
+                height: 100%;
+                background: var(--admin-primary);
+            }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, var(--admin-primary) 0%, #ff2a4a 100%);
+            box-shadow: 0 4px 10px rgba(230, 0, 38, 0.3);
+        }
+
+        .stat-info {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--admin-primary);
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--admin-text-light);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* Matches Grid */
+        .matches-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .match-card {
+            background: white;
+            border-radius: var(--admin-radius);
+            overflow: hidden;
+            box-shadow: var(--admin-shadow);
+            border: 2px solid white;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+            .match-card:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 15px 35px rgba(230, 0, 38, 0.15);
+                border-color: var(--admin-primary);
+            }
+
+        .match-header {
+            background: linear-gradient(135deg, var(--admin-primary) 0%, #ff2a4a 100%);
+            padding: 25px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .match-header::before {
+                content: '';
+                position: absolute;
+                top: -50%;
+                right: -50%;
+                width: 200px;
+                height: 200px;
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 50%;
+            }
+
+        .match-competition {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .competition-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            padding: 5px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .competition-logo-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .competition-name {
+            font-weight: 700;
+            font-size: 18px;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .match-teams {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .team {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .team-logo {
+            width: 70px;
+            height: 70px;
+            border-radius: 12px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .match-card:hover .team-logo {
+            transform: scale(1.1);
+        }
+
+        .team-logo-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .team-name {
+            font-weight: 700;
+            font-size: 16px;
+            text-align: center;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .vs-container {
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .vs-text {
+            font-size: 24px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .vs-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.9);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
+        .match-info {
+            padding: 25px;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 12px;
+            background: var(--admin-background);
+            border-radius: 8px;
+            border-left: 4px solid var(--admin-primary);
+            transition: all 0.3s ease;
+        }
+
+            .info-row:hover {
+                background: white;
+                box-shadow: 0 4px 12px rgba(230, 0, 38, 0.1);
+                transform: translateX(5px);
+            }
+
+            .info-row:last-child {
+                margin-bottom: 0;
+            }
+
+        .info-icon {
+            color: var(--admin-primary);
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .info-text {
+            font-size: 15px;
+            color: var(--admin-text);
+            flex: 1;
+            font-weight: 500;
+        }
+
+        /* Actions */
+        .match-actions {
+            padding: 20px;
+            border-top: 2px solid var(--admin-border);
+            display: flex;
+            gap: 15px;
+            background: linear-gradient(to right, #f8f9fa, white);
+        }
+
+        .action-btn {
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            flex: 1;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+            .action-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%);
+            color: white;
+        }
+
+            .btn-edit:hover {
+                background: linear-gradient(135deg, #138496 0%, #1aa179 100%);
+            }
+
+        .btn-delete {
+            background: linear-gradient(135deg, var(--admin-danger) 0%, #ff6b6b 100%);
+            color: white;
+        }
+
+            .btn-delete:hover {
+                background: linear-gradient(135deg, #c82333 0%, #ff4757 100%);
+            }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 30px;
+            background: white;
+            border-radius: var(--admin-radius);
+            box-shadow: var(--admin-shadow);
+            margin-top: 40px;
+            border: 2px dashed var(--admin-border);
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            color: var(--admin-primary);
+            margin-bottom: 25px;
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--admin-primary);
+            margin-bottom: 15px;
+        }
+
+        .empty-message {
+            color: var(--admin-text-light);
+            font-size: 17px;
+            max-width: 500px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+            .modal-overlay.active {
+                display: flex;
+                animation: fadeIn 0.3s ease;
+            }
+
+        .modal {
+            background: white;
+            border-radius: var(--admin-radius);
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border: 3px solid var(--admin-primary);
+        }
+
+        .modal-header {
+            padding: 25px;
+            border-bottom: 2px solid var(--admin-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, var(--admin-primary) 0%, #ff2a4a 100%);
+            color: white;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: white;
+            cursor: pointer;
+            padding: 4px;
+            transition: transform 0.2s ease;
+        }
+
+            .modal-close:hover {
+                transform: rotate(90deg);
+            }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-message {
+            font-size: 17px;
+            color: var(--admin-text);
+            line-height: 1.6;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--admin-background);
+            border-radius: 8px;
+            border-left: 4px solid var(--admin-danger);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+
+        .btn-cancel {
+            background: var(--admin-secondary);
+            color: var(--admin-text);
+            border: 2px solid var(--admin-border);
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .btn-cancel:hover {
+                background: var(--admin-border);
+                transform: translateY(-2px);
+            }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, var(--admin-danger) 0%, #ff6b6b 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .btn-confirm:hover {
+                background: linear-gradient(135deg, #c82333 0%, #ff4757 100%);
+                transform: translateY(-2px);
+                box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+            }
+
+        /* Animations */
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @@keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(230, 0, 38, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(230, 0, 38, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(230, 0, 38, 0);
+            }
+        }
+
+        .match-count {
+            animation: pulse 2s infinite;
+        }
+    </style>
+}
+
+<div class="matches-container">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="page-title-section">
+            <h1 class="page-title">
+                Gestion des Matchs
+                <span class="match-count">
+                    <i class="fas fa-futbol" style="margin-right: 8px;"></i>
+                    @(Model.Matches?.Count ?? 0)
+                </span>
+            </h1>
+            <p class="page-subtitle">
+                Consultez, gérez et modifiez tous les matchs programmés. Ajoutez de nouveaux matchs ou modifiez les existants.
+            </p>
+        </div>
+
+        <div class="action-buttons">
+            <form method="post" style="display: inline;">
+                <button type="submit" name="Input.Action" value="AddMatch" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i>
+                    Ajouter un Match
+                </button>
+            </form>
+            <a href="/Admin/Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Retour au Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">@(Model.Matches?.Count ?? 0)</div>
+                <div class="stat-label">Matchs programmés</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">@(Model.Matches?.Select(m => m.Competition?.name).Distinct().Count() ?? 0)</div>
+                <div class="stat-label">Compétitions</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">@(Model.Matches?.SelectMany(m => new[] { m.TeamHome?.Id, m.TeamVisitor?.Id }).Distinct().Count() ?? 0)</div>
+                <div class="stat-label">Équipes participantes</div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Matches != null && Model.Matches.Any())
+    {
+        <!-- Matches Grid -->
+        <div class="matches-grid">
+            @foreach (var match in Model.Matches)
+            {
+                <div class="match-card" id="match-@match.Id">
+                    <!-- Match Header -->
+                    <div class="match-header">
+                        <!-- Competition -->
+                        <div class="match-competition">
+                            @if (match.Competition?.logo is byte[] compLogo && compLogo.Length > 0)
+                            {
+                                var compMime = (compLogo[0] == 0xFF && compLogo[1] == 0xD8) ? "image/jpeg" : "image/png";
+                                <div class="competition-logo">
+                                    <img src="data:@compMime;base64,@Convert.ToBase64String(compLogo)"
+                                         class="competition-logo-img"
+                                         alt="@match.Competition?.name" />
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="competition-logo" style="background: rgba(255, 255, 255, 0.2);">
+                                    <i class="fas fa-trophy" style="color: white; font-size: 24px;"></i>
+                                </div>
+                            }
+                            <div class="competition-name">@match.Competition?.name</div>
+                        </div>
+
+                        <!-- Teams -->
+                        <div class="match-teams">
+                            <!-- Home Team -->
+                            <div class="team">
+                                @if (match.TeamHome?.Logo is byte[] homeLogo && homeLogo.Length > 0)
+                                {
+                                    var homeMime = (homeLogo[0] == 0xFF && homeLogo[1] == 0xD8) ? "image/jpeg" : "image/png";
+                                    <div class="team-logo">
+                                        <img src="data:@homeMime;base64,@Convert.ToBase64String(homeLogo)"
+                                             class="team-logo-img"
+                                             alt="@match.TeamHome?.Name" />
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="team-logo" style="background: rgba(255, 255, 255, 0.2);">
+                                        <i class="fas fa-shield-alt" style="color: white; font-size: 28px;"></i>
+                                    </div>
+                                }
+                                <div class="team-name">@match.TeamHome?.ShortName</div>
+                            </div>
+
+                            <!-- VS -->
+                            <div class="vs-container">
+                                <div class="vs-text">VS</div>
+                                <div class="vs-label">CONFRONTATION</div>
+                            </div>
+
+                            <!-- Visitor Team -->
+                            <div class="team">
+                                @if (match.TeamVisitor?.Logo is byte[] visitorLogo && visitorLogo.Length > 0)
+                                {
+                                    var visitorMime = (visitorLogo[0] == 0xFF && visitorLogo[1] == 0xD8) ? "image/jpeg" : "image/png";
+                                    <div class="team-logo">
+                                        <img src="data:@visitorMime;base64,@Convert.ToBase64String(visitorLogo)"
+                                             class="team-logo-img"
+                                             alt="@match.TeamVisitor?.Name" />
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="team-logo" style="background: rgba(255, 255, 255, 0.2);">
+                                        <i class="fas fa-shield-alt" style="color: white; font-size: 28px;"></i>
+                                    </div>
+                                }
+                                <div class="team-name">@match.TeamVisitor?.ShortName</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Match Info -->
+                    <div class="match-info">
+                        <div class="info-row">
+                            <div class="info-icon">
+                                <i class="far fa-calendar-alt"></i>
+                            </div>
+                            <div class="info-text">
+                                @match.MatchDateTime.ToString("dddd dd MMMM yyyy", new System.Globalization.CultureInfo("fr-FR"))
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-icon">
+                                <i class="far fa-clock"></i>
+                            </div>
+                            <div class="info-text">
+                                @match.MatchDateTime.ToString("HH:mm") • Durée: 90 minutes
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="info-text">
+                                @match.MatchLocation
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="match-actions">
+                        <form method="post" class="action-form" data-match-id="@match.Id">
+                            <input type="hidden" name="Input.MatchId" value="@match.Id" />
+                            <button type="submit" name="Input.Action" value="UpdateMatch" class="action-btn btn-edit">
+                                <i class="fas fa-edit"></i>
+                                Modifier
+                            </button>
+                            <button type="button" class="action-btn btn-delete delete-btn"
+                                    data-match-name="@match.TeamHome?.Name vs @match.TeamVisitor?.Name"
+                                    data-match-id="@match.Id">
+                                <i class="fas fa-trash"></i>
+                                Supprimer
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
     }
     else
     {
-        <tr>
-            <td colspan="7" style="text-align:center; padding:20px;">
-                Aucun match trouvé.
-            </td>
-        </tr>
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="far fa-futbol"></i>
+            </div>
+            <h3 class="empty-title">Aucun match trouvé</h3>
+            <p class="empty-message">
+                Il n'y a actuellement aucun match programmé. Commencez par ajouter un nouveau match pour organiser votre premier événement.
+            </p>
+            <form method="post">
+                <button type="submit" name="Input.Action" value="AddMatch" class="btn btn-primary" style="min-width: 250px;">
+                    <i class="fas fa-plus-circle"></i>
+                    Ajouter votre premier match
+                </button>
+            </form>
+        </div>
     }
-</table>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title">Confirmer la suppression</h3>
+            <button class="modal-close" id="closeModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p class="modal-message" id="modalMessage">
+                Êtes-vous sûr de vouloir supprimer ce match ? Cette action est irréversible.
+            </p>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="cancelDelete">Annuler</button>
+                <form method="post" id="deleteForm">
+                    <input type="hidden" name="Input.MatchId" id="modalMatchId" />
+                    <input type="hidden" name="Input.Action" value="deleteMatch" />
+                    <button type="submit" class="btn-confirm">
+                        <i class="fas fa-trash"></i>
+                        Supprimer définitivement
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Delete confirmation modal
+            const deleteModal = document.getElementById('deleteModal');
+            const closeModal = document.getElementById('closeModal');
+            const cancelDelete = document.getElementById('cancelDelete');
+            const modalMessage = document.getElementById('modalMessage');
+            const deleteForm = document.getElementById('deleteForm');
+            const modalMatchId = document.getElementById('modalMatchId');
+
+            // Store all delete buttons
+            const deleteButtons = document.querySelectorAll('.delete-btn');
+
+            deleteButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const matchId = this.getAttribute('data-match-id');
+                    const matchName = this.getAttribute('data-match-name');
+
+                    modalMessage.textContent = `Êtes-vous sûr de vouloir supprimer le match "${matchName}" ? Cette action est irréversible et supprimera toutes les données associées.`;
+                    modalMatchId.value = matchId;
+
+                    deleteModal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+
+            // Close modal
+            function closeModalFunc() {
+                deleteModal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            closeModal.addEventListener('click', closeModalFunc);
+            cancelDelete.addEventListener('click', closeModalFunc);
+
+            // Close modal on outside click
+            deleteModal.addEventListener('click', function(e) {
+                if (e.target === deleteModal) {
+                    closeModalFunc();
+                }
+            });
+
+            // Close modal with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && deleteModal.classList.contains('active')) {
+                    closeModalFunc();
+                }
+            });
+
+            // Form submission handling
+            const actionForms = document.querySelectorAll('.action-form');
+            actionForms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    const submitter = e.submitter;
+                    if (submitter && submitter.name === 'Input.Action' && submitter.value === 'UpdateMatch') {
+                        // Allow normal form submission for edit
+                        return true;
+                    }
+                });
+            });
+
+            // Animation on card hover
+            const matchCards = document.querySelectorAll('.match-card');
+            matchCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px)';
+                });
+
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+
+            // Add pulse animation to match count
+            const matchCount = document.querySelector('.match-count');
+            if (matchCount) {
+                setInterval(() => {
+                    matchCount.style.animation = 'none';
+                    setTimeout(() => {
+                        matchCount.style.animation = 'pulse 2s infinite';
+                    }, 10);
+                }, 2000);
+            }
+        });
+    </script>
+}

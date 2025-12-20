@@ -1,37 +1,713 @@
 ﻿@page
 @model Wydad_AC_Ticketing.Pages.Admin.UpdateZoneModel
 @{
+    ViewData["Title"] = "Modifier la Zone";
+    Layout = "_AdminLayout";
 }
 
-<form method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+@section Styles {
+    <style>
+        :root {
+            --primary-red: #e60026;
+            --primary-red-hover: #cc0022;
+            --primary-red-light: #ffebee;
+            --secondary-bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-dark: #212529;
+            --text-light: #6c757d;
+            --border-color: #dee2e6;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+        }
 
-    <div>
-        <label asp-for="Input.Name">Name</label>
-        <input asp-for="Input.Name" class="form-control" />
-        <span asp-validation-for="Input.Name" class="text-danger"></span>
+        .update-zone-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Header */
+        .page-header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+            .page-title i {
+                color: var(--primary-red);
+                margin-right: 10px;
+            }
+
+        .page-subtitle {
+            color: var(--text-light);
+            font-size: 14px;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* Zone Preview */
+        .zone-preview {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .preview-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .preview-title i {
+                color: var(--primary-red);
+            }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .preview-item {
+            padding: 12px;
+            background: var(--secondary-bg);
+            border-radius: 6px;
+            border-left: 3px solid var(--primary-red);
+        }
+
+        .preview-label {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .preview-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        /* Form Container */
+        .form-container {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Form Sections */
+        .form-section {
+            margin-bottom: 25px;
+        }
+
+            .form-section:last-child {
+                margin-bottom: 0;
+            }
+
+        .form-section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+            .form-section-title i {
+                color: var(--primary-red);
+                font-size: 16px;
+            }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+            .form-label.required::after {
+                content: ' *';
+                color: var(--danger);
+                font-weight: bold;
+            }
+
+        /* Input Fields */
+        .form-control,
+        .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: white;
+            transition: all 0.2s ease;
+            color: var(--text-dark);
+        }
+
+            .form-control:focus,
+            .form-select:focus {
+                border-color: var(--primary-red);
+                box-shadow: 0 0 0 3px rgba(230, 0, 38, 0.1);
+                outline: none;
+            }
+
+        .form-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236c757d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+            padding-right: 35px;
+            appearance: none;
+        }
+
+        /* Zone Type Cards */
+        .zone-type-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .zone-type-card {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+            position: relative;
+        }
+
+            .zone-type-card:hover {
+                border-color: var(--primary-red);
+                background: var(--primary-red-light);
+            }
+
+            .zone-type-card.selected {
+                border-color: var(--primary-red);
+                background: var(--primary-red-light);
+                box-shadow: 0 0 0 1px var(--primary-red);
+            }
+
+                .zone-type-card.selected::after {
+                    content: '✓';
+                    position: absolute;
+                    top: 5px;
+                    right: 5px;
+                    width: 16px;
+                    height: 16px;
+                    background: var(--primary-red);
+                    color: white;
+                    border-radius: 50%;
+                    font-size: 10px;
+                    font-weight: bold;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+
+        .zone-type-icon {
+            font-size: 18px;
+            margin-bottom: 6px;
+            color: var(--primary-red);
+        }
+
+        .zone-type-name {
+            font-weight: 500;
+            font-size: 12px;
+            color: var(--text-dark);
+            margin-bottom: 2px;
+        }
+
+        .zone-type-description {
+            font-size: 10px;
+            color: var(--text-light);
+        }
+
+        /* Capacity Input */
+        .capacity-input-container {
+            position: relative;
+        }
+
+        .capacity-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .capacity-input {
+            padding-left: 35px !important;
+        }
+
+        .capacity-hint {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            padding: 8px;
+            background: var(--secondary-bg);
+            border-radius: 4px;
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+            .capacity-hint i {
+                color: var(--primary-red);
+                font-size: 12px;
+            }
+
+        /* Validation */
+        .validation-summary {
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+            .validation-summary ul {
+                margin: 0;
+                padding-left: 20px;
+            }
+
+            .validation-summary li {
+                color: #7f1d1d;
+                font-size: 13px;
+                margin-bottom: 4px;
+            }
+
+                .validation-summary li:last-child {
+                    margin-bottom: 0;
+                }
+
+        .field-validation-error {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--danger);
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+            .field-validation-error i {
+                font-size: 12px;
+            }
+
+        /* Form Actions */
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            min-width: 160px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--primary-red);
+            color: white;
+        }
+
+            .btn-primary:hover {
+                background: var(--primary-red-hover);
+                transform: translateY(-1px);
+                box-shadow: 0 2px 8px rgba(230, 0, 38, 0.2);
+            }
+
+        .btn-secondary {
+            background: white;
+            color: var(--text-dark);
+            border: 1px solid var(--border-color);
+        }
+
+            .btn-secondary:hover {
+                background: var(--secondary-bg);
+                border-color: var(--primary-red);
+                color: var(--primary-red);
+            }
+
+       
+
+        /* Animation */
+        .form-control:focus,
+        .form-select:focus {
+            animation: pulse 0.3s ease;
+        }
+
+        @@keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(230, 0, 38, 0.2);
+            }
+
+            70% {
+                box-shadow: 0 0 0 6px rgba(230, 0, 38, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(230, 0, 38, 0);
+            }
+        }
+    </style>
+}
+
+<div class="update-zone-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fas fa-edit"></i>
+            Modifier la Zone
+        </h1>
+        <p class="page-subtitle">
+            Mettez à jour les informations de la zone. Modifiez le nom, le type ou la capacité selon vos besoins.
+        </p>
     </div>
 
-    <div>
-        <label asp-for="Input.type">Zone Type</label>
-        <select asp-for="Input.type" class="form-control">
-            <option value="Pelouse">Pelouse</option>
-            <option value="Tribune">Tribune</option>
-            <option value="VIP">VIP</option>
-            <option value="VVIP">VVIP</option>
-        </select>
-        <span asp-validation-for="Input.type" class="text-danger"></span>
+    <!-- Zone Preview -->
+    <div class="zone-preview">
+        <h3 class="preview-title">
+            <i class="fas fa-eye"></i>
+            Zone actuelle
+        </h3>
+        <div class="preview-grid">
+            <div class="preview-item">
+                <div class="preview-label">Nom</div>
+                <div class="preview-value" id="previewName">@Model.Input?.Name</div>
+            </div>
+            <div class="preview-item">
+                <div class="preview-label">Type</div>
+                <div class="preview-value" id="previewType">@Model.Input?.type</div>
+            </div>
+            <div class="preview-item">
+                <div class="preview-label">Capacité</div>
+                <div class="preview-value" id="previewCapacity">@(Model.Input?.Capacity > 0 ? Model.Input.Capacity.ToString("N0") + " places" : "Non défini")</div>
+            </div>
+        </div>
     </div>
 
-    <div>
-        <label asp-for="Input.Capacity">Capacity</label>
-        <input type="number" asp-for="Input.Capacity" class="form-control" />
-        <span asp-validation-for="Input.Capacity" class="text-danger"></span>
-    </div>
+    <!-- Form Container -->
+    <div class="form-container">
+        <!-- Validation Summary -->
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
 
-    <button type="submit" class="btn btn-primary">Mise à jour Zone</button>
-</form>
+        <form method="post" id="updateZoneForm">
+            <!-- Zone Name Section -->
+            <div class="form-section">
+                <h3 class="form-section-title">
+                    <i class="fas fa-tag"></i>
+                    Informations de la zone
+                </h3>
+
+                <div class="form-group">
+                    <label asp-for="Input.Name" class="form-label required">
+                        Nom de la zone
+                    </label>
+                    <input asp-for="Input.Name" class="form-control"
+                           placeholder="Ex: Tribune Nord, Pelouse VIP, etc."
+                           id="zoneNameInput" />
+                    <span asp-validation-for="Input.Name" class="field-validation-error">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span></span>
+                    </span>
+                    <div class="capacity-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Choisissez un nom unique et descriptif pour cette zone
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zone Type Section -->
+            <div class="form-section">
+                <h3 class="form-section-title">
+                    <i class="fas fa-layer-group"></i>
+                    Type de zone
+                </h3>
+
+                <input type="hidden" asp-for="Input.type" id="selectedZoneType" value="@Model.Input?.type" />
+
+                <div class="zone-type-options">
+                    <div class="zone-type-card @(Model.Input?.type == "Pelouse" ? "selected" : "")"
+                         data-type="Pelouse">
+                        <div class="zone-type-icon">
+                            <i class="fas fa-grass"></i>
+                        </div>
+                        <div class="zone-type-name">Pelouse</div>
+                        <div class="zone-type-description">Zone debout</div>
+                    </div>
+
+                    <div class="zone-type-card @(Model.Input?.type == "Tribune" ? "selected" : "")"
+                         data-type="Tribune">
+                        <div class="zone-type-icon">
+                            <i class="fas fa-chair"></i>
+                        </div>
+                        <div class="zone-type-name">Tribune</div>
+                        <div class="zone-type-description">Zone assise</div>
+                    </div>
+
+                    <div class="zone-type-card @(Model.Input?.type == "VIP" ? "selected" : "")"
+                         data-type="VIP">
+                        <div class="zone-type-icon">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="zone-type-name">VIP</div>
+                        <div class="zone-type-description">Confort premium</div>
+                    </div>
+
+                    <div class="zone-type-card @(Model.Input?.type == "VVIP" ? "selected" : "")"
+                         data-type="VVIP">
+                        <div class="zone-type-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="zone-type-name">VVIP</div>
+                        <div class="zone-type-description">Prestige maximum</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required">Sélection par liste</label>
+                    <select asp-for="Input.type" class="form-select" id="zoneTypeSelect">
+                        <option value="">-- Sélectionnez un type --</option>
+                        <option value="Pelouse">Pelouse</option>
+                        <option value="Tribune">Tribune</option>
+                        <option value="VIP">VIP</option>
+                        <option value="VVIP">VVIP</option>
+                    </select>
+                    <span asp-validation-for="Input.type" class="field-validation-error">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span></span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Capacity Section -->
+            <div class="form-section">
+                <h3 class="form-section-title">
+                    <i class="fas fa-users"></i>
+                    Capacité
+                </h3>
+
+                <div class="form-group">
+                    <label asp-for="Input.Capacity" class="form-label required">
+                        Nombre de places
+                    </label>
+                    <div class="capacity-input-container">
+                        <span class="capacity-icon">
+                            <i class="fas fa-user-friends"></i>
+                        </span>
+                        <input type="number" asp-for="Input.Capacity"
+                               class="form-control capacity-input"
+                               placeholder="Ex: 1000, 5000, etc."
+                               min="1"
+                               id="capacityInput" />
+                    </div>
+                    <span asp-validation-for="Input.Capacity" class="field-validation-error">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span></span>
+                    </span>
+                    <div class="capacity-hint">
+                        <i class="fas fa-lightbulb"></i>
+                        Nombre maximum de spectateurs que cette zone peut accueillir
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Enregistrer
+                </button>
+                <a href="/Admin/AccueilAdmin" class="btn btn-secondary">
+                    <i class="fas fa-times"></i>
+                    Annuler
+                </a>
+                <a href="/Admin/Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Dashboard
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize form values
+            const zoneNameInput = document.getElementById('zoneNameInput');
+            const zoneTypeSelect = document.getElementById('zoneTypeSelect');
+            const selectedZoneType = document.getElementById('selectedZoneType');
+            const capacityInput = document.getElementById('capacityInput');
+            const zoneTypeCards = document.querySelectorAll('.zone-type-card');
+
+            // Set initial values in select
+            if (zoneTypeSelect && selectedZoneType.value) {
+                zoneTypeSelect.value = selectedZoneType.value;
+            }
+
+            // Update preview elements
+            function updatePreview() {
+                const previewName = document.getElementById('previewName');
+                const previewType = document.getElementById('previewType');
+                const previewCapacity = document.getElementById('previewCapacity');
+
+                if (previewName && zoneNameInput) {
+                    previewName.textContent = zoneNameInput.value || 'Non défini';
+                }
+
+                if (previewType && selectedZoneType) {
+                    previewType.textContent = selectedZoneType.value || 'Non défini';
+                }
+
+                if (previewCapacity && capacityInput) {
+                    const capacity = parseInt(capacityInput.value);
+                    previewCapacity.textContent = capacity > 0 ? capacity.toLocaleString() + ' places' : 'Non défini';
+                }
+            }
+
+            // Update on input
+            if (zoneNameInput) {
+                zoneNameInput.addEventListener('input', updatePreview);
+            }
+
+            if (capacityInput) {
+                capacityInput.addEventListener('input', updatePreview);
+            }
+
+            // Zone type cards
+            zoneTypeCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const type = this.getAttribute('data-type');
+
+                    // Update hidden input
+                    if (selectedZoneType) {
+                        selectedZoneType.value = type;
+                    }
+
+                    // Update select
+                    if (zoneTypeSelect) {
+                        zoneTypeSelect.value = type;
+                    }
+
+                    // Update cards selection
+                    zoneTypeCards.forEach(c => {
+                        c.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+
+                    updatePreview();
+                });
+            });
+
+            // Update cards when select changes
+            if (zoneTypeSelect) {
+                zoneTypeSelect.addEventListener('change', function() {
+                    const type = this.value;
+
+                    // Update hidden input
+                    if (selectedZoneType) {
+                        selectedZoneType.value = type;
+                    }
+
+                    // Update cards selection
+                    zoneTypeCards.forEach(card => {
+                        const cardType = card.getAttribute('data-type');
+                        card.classList.toggle('selected', cardType === type);
+                    });
+
+                    updatePreview();
+                });
+            }
+
+            // Form validation
+            const form = document.getElementById('updateZoneForm');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    let isValid = true;
+
+                    // Check name
+                    if (!zoneNameInput.value.trim()) {
+                        isValid = false;
+                    }
+
+                    // Check type
+                    if (!selectedZoneType.value) {
+                        isValid = false;
+                    }
+
+                    // Check capacity
+                    const capacity = parseInt(capacityInput.value);
+                    if (!capacity || capacity < 1) {
+                        isValid = false;
+                    }
+
+                    if (!isValid) {
+                        e.preventDefault();
+
+                        // Scroll to first error
+                        setTimeout(() => {
+                            const firstError = document.querySelector('.input-validation-error');
+                            if (firstError) {
+                                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                firstError.focus();
+                            }
+                        }, 100);
+                    }
+                });
+            }
+
+            // Initial preview update
+            updatePreview();
+        });
+    </script>
 }

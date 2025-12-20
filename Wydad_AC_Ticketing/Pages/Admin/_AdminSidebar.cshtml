@@ -1,0 +1,166 @@
+﻿
+<aside class="admin-sidebar">
+    <div class="sidebar-header">
+        <img src="~/images/Logo_Wydad_AC.png" alt="WAC Logo" class="sidebar-logo">
+        <div>
+            <h2 class="sidebar-title">WAC Admin</h2>
+            <p class="sidebar-subtitle">Panel d'administration</p>
+        </div>
+    </div>
+
+    <nav class="sidebar-menu">
+        <!-- Dashboard -->
+        <div class="menu-section">
+            <div class="menu-title">Tableau de bord</div>
+            <ul class="menu-items">
+                <li class="menu-item">
+                    <a asp-page="/Admin/Index" class="menu-link">
+                        <i class="fas fa-tachometer-alt menu-icon"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Gestion des Matchs -->
+        <div class="menu-section">
+            <div class="menu-title">Matchs</div>
+            <ul class="menu-items">
+                <li class="menu-item">
+                    <a asp-page="/Admin/ListeMatch" class="menu-link">
+                        <i class="fas fa-list menu-icon"></i>
+                        <span>Tous les matchs</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a asp-page="/Admin/AddMatch" class="menu-link">
+                        <i class="fas fa-plus-circle menu-icon"></i>
+                        <span>Ajouter un match</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a asp-page="/Admin/ListMatchZonePrices" class="menu-link">
+                        <i class="fas fa-tags menu-icon"></i>
+                        <span>Prix par zone</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a asp-page="/Admin/AddMatchZonePrice" class="menu-link">
+                        <i class="fas fa-plus menu-icon"></i>
+                        <span>Ajouter un prix</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Gestion des Données -->
+        <div class="menu-section">
+            <div class="menu-title">Données</div>
+            <ul class="menu-items">
+                <li class="menu-item">
+                    <a asp-page="/Admin/AccueilAdmin" class="menu-link">
+                        <i class="fas fa-database menu-icon"></i>
+                        <span>Compétitions & Équipes</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a asp-page="/Admin/AddCompetition" class="menu-link">
+                        <i class="fas fa-trophy menu-icon"></i>
+                        <span>Ajouter compétition</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a asp-page="/Admin/AddTeam" class="menu-link">
+                        <i class="fas fa-users menu-icon"></i>
+                        <span>Ajouter équipe</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a asp-page="/Admin/AddZone" class="menu-link">
+                        <i class="fas fa-map-marked-alt menu-icon"></i>
+                        <span>Ajouter zone</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Abonnements -->
+        <div class="menu-section">
+            <div class="menu-title">Abonnements</div>
+            <ul class="menu-items">
+                <li class="menu-item">
+                    <a asp-page="/Admin/AllSubscriptions" class="menu-link">
+                        <i class="fas fa-id-card menu-icon"></i>
+                        <span>Tous les abonnements</span>
+                        <span class="menu-badge" id="subscriptionCount">0</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a asp-page="/Admin/ManageSubscriptions" class="menu-link">
+                        <i class="fas fa-cog menu-icon"></i>
+                        <span>Gérer les types</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Rapports -->
+        <div class="menu-section">
+            <div class="menu-title">Rapports</div>
+            <ul class="menu-items">
+                <li class="menu-item">
+                    <a href="#" class="menu-link">
+                        <i class="fas fa-chart-bar menu-icon"></i>
+                        <span>Statistiques</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" class="menu-link">
+                        <i class="fas fa-file-invoice-dollar menu-icon"></i>
+                        <span>Revenus</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" class="menu-link">
+                        <i class="fas fa-users menu-icon"></i>
+                        <span>Utilisateurs</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Retour au site -->
+        <div class="menu-section">
+            <ul class="menu-items">
+                <li class="menu-item">
+                    <a asp-page="/Accueil" class="menu-link">
+                        <i class="fas fa-globe menu-icon"></i>
+                        <span>Retour au site</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a asp-page="/Account/Logout" class="menu-link">
+                        <i class="fas fa-sign-out-alt menu-icon"></i>
+                        <span>Déconnexion</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+</aside>
+
+<script>
+    // Fetch subscription count
+    document.addEventListener('DOMContentLoaded', function() {
+        fetch('/Admin/AllSubscriptions?handler=Count')
+            .then(response => response.json())
+            .then(data => {
+                if (data.count > 0) {
+                    document.getElementById('subscriptionCount').textContent = data.count;
+                }
+            })
+            .catch(() => {
+                // Silently fail
+            });
+    });
+</script>

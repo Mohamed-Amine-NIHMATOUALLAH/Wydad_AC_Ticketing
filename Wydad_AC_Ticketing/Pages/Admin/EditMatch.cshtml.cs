@@ -16,6 +16,10 @@ namespace Wydad_AC_Ticketing.Pages.Admin
         public List<Team> Teams { get; set; } = new();
         public string? ExistingPhotoUrl { get; set; }
 
+        // New properties for selected teams
+        public Team? SelectedHomeTeam { get; set; }
+        public Team? SelectedAwayTeam { get; set; }
+
         public class InputModel
         {
             public int MatchId { get; set; }
@@ -49,25 +53,28 @@ namespace Wydad_AC_Ticketing.Pages.Admin
             _teamDAO = new TeamDAO(config);
         }
 
-        public void OnGet(int id)
+        public IActionResult OnGet(int id)
         {
             var match = _matchDAO.GetMatchById(id);
             if (match == null)
             {
-                RedirectToPage("/Admin/ListeMatch");
-                return;
+                TempData["Error"] = "Match introuvable.";
+                return RedirectToPage("/Admin/ListeMatch");
             }
 
-            // ? CORRECTION : Assigner les bonnes valeurs
             Input = new InputModel
             {
                 MatchId = match.Id,
-                CompetitionId = match.Competition.id,
-                TeamHomeId = match.TeamHome.Id,        
-                TeamVisitorId = match.TeamVisitor.Id,  
+                CompetitionId = match.Competition?.id ?? 0,
+                TeamHomeId = match.TeamHome?.Id ?? 0,
+                TeamVisitorId = match.TeamVisitor?.Id ?? 0,
                 MatchLocation = match.MatchLocation,
                 MatchDateTime = match.MatchDateTime
             };
+
+            // Store selected teams for display
+            SelectedHomeTeam = match.TeamHome;
+            SelectedAwayTeam = match.TeamVisitor;
 
             Competitions = _competitionDAO.GetAllCompetitions();
             Teams = _teamDAO.GetAllTeams();
@@ -77,6 +84,8 @@ namespace Wydad_AC_Ticketing.Pages.Admin
                 var mime = (match.Photo[0] == 0xFF && match.Photo[1] == 0xD8) ? "image/jpeg" : "image/png";
                 ExistingPhotoUrl = $"data:{mime};base64,{Convert.ToBase64String(match.Photo)}";
             }
+
+            return Page();
         }
 
         public IActionResult OnPost()
@@ -101,14 +110,14 @@ namespace Wydad_AC_Ticketing.Pages.Admin
                 return RedirectToPage("/Admin/ListeMatch");
             }
 
-            // ? CORRECTION : Mettre à jour correctement les objets
-            match.Competition.id = Input.CompetitionId;
-            match.TeamHome.Id = Input.TeamHomeId;          // ? Corrigé
-            match.TeamVisitor.Id = Input.TeamVisitorId;    // ? Corrigé
+            // Update match properties
+            match.Competition = _competitionDAO.GetByID(Input.CompetitionId);
+            match.TeamHome = _teamDAO.GetByID(Input.TeamHomeId);
+            match.TeamVisitor = _teamDAO.GetByID(Input.TeamVisitorId);
             match.MatchLocation = Input.MatchLocation;
             match.MatchDateTime = Input.MatchDateTime;
 
-            // Gérer la nouvelle photo si fournie
+            // Handle photo update if provided
             if (LogoFile != null && LogoFile.Length > 0)
             {
                 using var ms = new MemoryStream();
@@ -133,6 +142,12 @@ namespace Wydad_AC_Ticketing.Pages.Admin
         {
             Competitions = _competitionDAO.GetAllCompetitions();
             Teams = _teamDAO.GetAllTeams();
+
+            // Load selected teams if IDs are set
+            if (Input.TeamHomeId > 0)
+                SelectedHomeTeam = _teamDAO.GetByID(Input.TeamHomeId);
+            if (Input.TeamVisitorId > 0)
+                SelectedAwayTeam = _teamDAO.GetByID(Input.TeamVisitorId);
         }
     }
 }

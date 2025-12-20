@@ -1,48 +1,541 @@
 ﻿@page
 @model Wydad_AC_Ticketing.Pages.Admin.AddTeamModel
 @using Wydad_AC_Ticketing.Services
-
 @{
-    ViewData["Title"] = "Add New Team";
-    
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Ajouter une Équipe";
+
     // Récupérer tous les pays et continents
     var allCountries = CountryService.GetAllCountries();
     var continents = CountryService.GetAllContinents();
 }
 
-<div class="container mt-4">
-    <h2>Add New Team</h2>
+@section Styles {
+    <style>
+        :root {
+            --admin-primary: #63212c;
+            --admin-primary-hover: #4a1820;
+            --admin-secondary: #e2e8f0;
+            --admin-secondary-hover: #cbd5e1;
+            --admin-text: #1e293b;
+            --admin-text-light: #64748b;
+            --admin-border: #cbd5e1;
+            --admin-success: #10b981;
+            --admin-danger: #ef4444;
+            --admin-warning: #f59e0b;
+            --admin-background: #f8fafc;
+            --admin-card-bg: #ffffff;
+        }
 
-    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
-    {
-        <div class="alert alert-danger">@Model.ErrorMessage</div>
-    }
+        .admin-form-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            background: var(--admin-background);
+            min-height: 100vh;
+        }
 
-    <form method="post" enctype="multipart/form-data" class="mt-3">
-        <div class="row">
-            <div class="col-md-6">
-                <div class="mb-3">
-                    <label asp-for="Input.Name" class="form-label">Team Name *</label>
-                    <input asp-for="Input.Name" class="form-control" />
-                    <span asp-validation-for="Input.Name" class="text-danger"></span>
-                </div>
+        .form-header {
+            margin-bottom: 40px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .form-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--admin-text);
+            margin-bottom: 12px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .form-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: var(--admin-primary);
+            border-radius: 2px;
+        }
+
+        .form-subtitle {
+            color: var(--admin-text-light);
+            font-size: 16px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 20px auto 0;
+        }
+
+        /* Alerts */
+        .alert-container {
+            margin-bottom: 30px;
+        }
+
+        .alert {
+            border-radius: 12px;
+            padding: 18px 24px;
+            margin-bottom: 20px;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+       
+
+        .alert-danger {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: #7f1d1d;
+            border-left: 5px solid var(--admin-danger);
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+            border-left: 5px solid var(--admin-success);
+        }
+
+        .alert i {
+            font-size: 20px;
+        }
+
+        /* Form Container */
+        .form-container {
+            background: var(--admin-card-bg);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--admin-border);
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+        }
+
+        .form-section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--admin-text);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--admin-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-section-title i {
+            color: var(--admin-primary);
+            font-size: 22px;
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--admin-text);
+            font-size: 15px;
+        }
+
+        .required-field::after {
+            content: ' *';
+            color: var(--admin-danger);
+            font-weight: bold;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 20px;
+            border: 2px solid var(--admin-border);
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-control:focus {
+            border-color: var(--admin-primary);
+            box-shadow: 0 0 0 3px rgba(99, 33, 44, 0.1);
+            outline: none;
+        }
+
+        /* Continent & Country Select */
+        .geo-selectors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .searchable-select-container {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .searchable-select {
+            width: 100%;
+            padding: 14px 50px 14px 20px;
+            border: 2px solid var(--admin-border);
+            border-radius: 10px;
+            font-size: 15px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 18px;
+        }
+
+        .searchable-select:focus {
+            border-color: var(--admin-primary);
+            box-shadow: 0 0 0 3px rgba(99, 33, 44, 0.1);
+            outline: none;
+        }
+
+        .searchable-select-search {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid var(--admin-border);
+            border-radius: 10px;
+            font-size: 15px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .searchable-select-search:focus {
+            border-color: var(--admin-primary);
+            box-shadow: 0 0 0 3px rgba(99, 33, 44, 0.1);
+            outline: none;
+        }
+
+        .searchable-select-search.active {
+            display: block;
+        }
+
+        .searchable-select-options {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 2px solid var(--admin-border);
+            border-radius: 10px;
+            background: white;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .searchable-select-options.active {
+            display: block;
+            animation: fadeInUp 0.3s ease;
+        }
+
+      
+
+        .select-option {
+            padding: 14px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid var(--admin-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .select-option:last-child {
+            border-bottom: none;
+        }
+
+        .select-option:hover {
+            background: rgba(99, 33, 44, 0.05);
+        }
+
+        .select-option.selected {
+            background: rgba(99, 33, 44, 0.1);
+            font-weight: 600;
+            color: var(--admin-primary);
+        }
+
+        .option-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--admin-primary);
+            flex-shrink: 0;
+            font-size: 18px;
+        }
+
+        .option-text {
+            font-size: 15px;
+        }
+
+        /* Logo Upload */
+        .logo-upload-section {
+            margin-bottom: 40px;
+        }
+
+        .logo-upload-container {
+            border: 2px dashed var(--admin-border);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-upload-container:hover {
+            border-color: var(--admin-primary);
+            background: rgba(99, 33, 44, 0.02);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-upload-container.drag-over {
+            border-color: var(--admin-primary);
+            background: rgba(99, 33, 44, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: var(--admin-primary);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .logo-upload-container:hover .upload-icon {
+            transform: scale(1.1);
+        }
+
+        .upload-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--admin-text);
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            font-size: 14px;
+            color: var(--admin-text-light);
+            margin-bottom: 20px;
+        }
+
+        .file-input-label {
+            display: inline-block;
+            padding: 12px 24px;
+            background: var(--admin-primary);
+            color: white;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .file-input-label:hover {
+            background: var(--admin-primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 33, 44, 0.3);
+        }
+
+        .file-input {
+            position: absolute;
+            width: 0;
+            height: 0;
+            opacity: 0;
+        }
+
+        .logo-preview-container {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .logo-preview-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .logo-preview-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--admin-text);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-preview-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 12px;
+            border: 2px solid var(--admin-border);
+            object-fit: contain;
+            background: white;
+            padding: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-preview-info {
+            margin-top: 15px;
+            font-size: 14px;
+            color: var(--admin-text-light);
+        }
+
+        .validation-help {
+            font-size: 13px;
+            color: var(--admin-text-light);
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .text-danger {
+            font-size: 13px;
+            margin-top: 8px;
+            display: block;
+            color: var(--admin-danger);
+        }
+
+        /* Form Actions */
+        .form-actions {
+            display: flex;
+            gap: 20px;
+            padding-top: 30px;
+            border-top: 2px solid var(--admin-border);
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: none;
+            cursor: pointer;
+            min-width: 160px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--admin-primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 33, 44, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--admin-primary-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(99, 33, 44, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--admin-secondary);
+            color: var(--admin-text);
+        }
+
+        .btn-secondary:hover {
+            background: var(--admin-secondary-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        
+
+       
+    </style>
+}
+
+<div class="admin-form-container">
+    <!-- Header -->
+    <div class="form-header">
+        <h1 class="form-title">Ajouter une Équipe</h1>
+        <p class="form-subtitle">Créez une nouvelle équipe pour le système de billetterie</p>
+    </div>
+
+    <!-- Alerts -->
+    <div class="alert-container">
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div>@Model.ErrorMessage</div>
             </div>
+        }
+    </div>
 
-            <div class="col-md-6">
-                <div class="mb-3">
-                    <label asp-for="Input.ShortName" class="form-label">Short Name *</label>
-                    <input asp-for="Input.ShortName" class="form-control" maxlength="10" />
+    <!-- Form -->
+    <form method="post" enctype="multipart/form-data" class="form-container">
+        <!-- Informations de base -->
+        <div class="form-section">
+            <h3 class="form-section-title">
+                <i class="fas fa-info-circle"></i>
+                Informations de l'Équipe
+            </h3>
+            
+            <div class="form-grid">
+                <!-- Nom de l'équipe -->
+                <div class="form-group">
+                    <label asp-for="Input.Name" class="form-label required-field">Nom de l'équipe</label>
+                    <input asp-for="Input.Name" class="form-control" placeholder="ex: Real Madrid CF" />
+                    <span asp-validation-for="Input.Name" class="text-danger"></span>
+                    <div class="validation-help">Entre 3 et 100 caractères. Nom complet de l'équipe.</div>
+                </div>
+
+                <!-- Nom court -->
+                <div class="form-group">
+                    <label asp-for="Input.ShortName" class="form-label required-field">Nom abrégé</label>
+                    <input asp-for="Input.ShortName" class="form-control" placeholder="ex: RMA" maxlength="10" />
                     <span asp-validation-for="Input.ShortName" class="text-danger"></span>
+                    <div class="validation-help">Entre 2 et 10 caractères. Utilisé pour les affichages courts.</div>
                 </div>
             </div>
         </div>
 
-        <div class="row">
-            <div class="col-md-6">
-                <div class="mb-3">
-                    <label asp-for="Input.Continent" class="form-label">Continent *</label>
-                    <select asp-for="Input.Continent" id="ContinentSelect" class="form-select">
-                        <option value="">Select a continent</option>
+        <!-- Localisation -->
+        <div class="form-section">
+            <h3 class="form-section-title">
+                <i class="fas fa-globe-africa"></i>
+                Localisation
+            </h3>
+            
+            <div class="geo-selectors-grid">
+                <!-- Continent -->
+                <div class="searchable-select-container">
+                    <label asp-for="Input.Continent" class="form-label required-field">Continent</label>
+                    <select asp-for="Input.Continent" id="ContinentSelect" class="searchable-select">
+                        <option value="">-- Sélectionner un continent --</option>
                         @foreach (var continent in continents)
                         {
                             <option value="@continent">
@@ -50,153 +543,407 @@
                             </option>
                         }
                     </select>
-                    <span asp-validation-for="Input.Continent" class="text-danger"></span>
-                </div>
-            </div>
-
-            <div class="col-md-6">
-                <div class="mb-3">
-                    <label asp-for="Input.Country" class="form-label">Country *</label>
-                    <div class="input-group">
-                        <span class="input-group-text">
-                            <i class="bi bi-search"></i>
-                        </span>
-                        <input type="text" id="CountrySearch" class="form-control" placeholder="Search country..." />
+                    <input type="text" class="searchable-select-search" id="ContinentSearch" placeholder="Rechercher un continent..." />
+                    <div class="searchable-select-options" id="ContinentOptions">
+                        @foreach (var continent in continents)
+                        {
+                            <div class="select-option" data-value="@continent">
+                                <div class="option-icon">@GetContinentEmoji(continent)</div>
+                                <div class="option-text">@continent</div>
+                            </div>
+                        }
                     </div>
-                    <select asp-for="Input.Country" id="CountrySelect" class="form-select mt-2" size="5">
-                        <option value="">Select a country</option>
-                        <!-- Countries will be populated by JavaScript -->
+                    <span asp-validation-for="Input.Continent" class="text-danger"></span>
+                    <div class="validation-help">Sélectionnez le continent de l'équipe</div>
+                </div>
+
+                <!-- Pays -->
+                <div class="searchable-select-container">
+                    <label asp-for="Input.Country" class="form-label required-field">Pays</label>
+                    <select asp-for="Input.Country" id="CountrySelect" class="searchable-select">
+                        <option value="">-- Sélectionner un pays --</option>
+                        <!-- Pays seront peuplés par JavaScript -->
                     </select>
-                    <small class="form-text text-muted">Type to filter countries</small>
+                    <input type="text" class="searchable-select-search" id="CountrySearch" placeholder="Rechercher un pays..." />
+                    <div class="searchable-select-options" id="CountryOptions">
+                        <!-- Options seront peuplées par JavaScript -->
+                    </div>
                     <span asp-validation-for="Input.Country" class="text-danger"></span>
+                    <div class="validation-help">Sélectionnez le pays d'origine de l'équipe</div>
+                    <div id="countryCount" class="validation-help"></div>
                 </div>
             </div>
         </div>
 
-        <div class="mb-3">
-            <label asp-for="LogoFile" class="form-label">Team Logo *</label>
-            <input type="file" asp-for="LogoFile" accept=".jpg,.jpeg,.png,.gif,.webp" class="form-control" />
-            <small class="form-text text-muted">Max file size: 5MB. Supported formats: JPG, PNG, GIF, WebP</small>
-            <span asp-validation-for="LogoFile" class="text-danger"></span>
-
-            <div id="logoPreview" class="mt-2" style="display: none;">
-                <img id="previewImage" src="#" alt="Logo preview" style="max-width: 100px; max-height: 100px;" />
+        <!-- Logo -->
+        <div class="form-section">
+            <h3 class="form-section-title">
+                <i class="fas fa-image"></i>
+                Logo de l'Équipe
+            </h3>
+            
+            <div class="logo-upload-section">
+                <input type="hidden" asp-for="LogoFile" id="logoFileInput" />
+                <input type="file" class="file-input" id="logoFile" accept=".jpg,.jpeg,.png,.gif,.webp" />
+                
+                <div class="logo-upload-container" id="logoUploadArea">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="upload-text">Glissez-déposez ou cliquez pour télécharger</div>
+                    <div class="upload-hint">
+                        Formats acceptés: JPG, PNG, GIF, WebP • Taille max: 5MB
+                    </div>
+                    <label for="logoFile" class="file-input-label">
+                        <i class="fas fa-folder-open"></i> Parcourir les fichiers
+                    </label>
+                </div>
+                
+                <!-- Logo Preview -->
+                <div class="logo-preview-container" id="logoPreview">
+                    <div class="logo-preview-title">
+                        <i class="fas fa-eye"></i>
+                        Aperçu du Logo
+                    </div>
+                    <img id="previewImage" class="logo-preview-image" src="#" alt="Aperçu du logo" />
+                    <div class="logo-preview-info" id="fileInfo"></div>
+                </div>
+                
+                <span asp-validation-for="LogoFile" class="text-danger"></span>
             </div>
         </div>
 
-        <div class="mt-4">
+        <!-- Form Actions -->
+        <div class="form-actions">
             <button type="submit" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> Add Team
+                <i class="fas fa-plus-circle"></i>
+                Créer l'Équipe
             </button>
-            <a href="/Admin/AccueilAdmin" class="btn btn-secondary ms-2">
-                <i class="bi bi-x-circle"></i> Cancel
+            <a href="/Admin/AccueilAdmin" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Retour au Dashboard
             </a>
         </div>
     </form>
 </div>
 
 @section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
     <script>
-        // Pass countries data from server to JavaScript
-        const countries = @Html.Raw(Json.Serialize(allCountries.Select(c => new {
-            name = c.Name,
-            emoji = c.Emoji,
-            continent = c.Continent,
-            code = c.Code
-        })));
+        document.addEventListener('DOMContentLoaded', function() {
+            // Pass countries data from server to JavaScript
+            const countries = @Html.Raw(Json.Serialize(allCountries.Select(c => new {
+                name = c.Name,
+                emoji = c.Emoji,
+                continent = c.Continent,
+                code = c.Code
+            })));
 
-        const continentSelect = document.getElementById('ContinentSelect');
-        const countrySelect = document.getElementById('CountrySelect');
-        const countrySearch = document.getElementById('CountrySearch');
-
-        // Function to populate countries based on selected continent
-        function populateCountries(continent = null, searchTerm = '') {
-            countrySelect.innerHTML = '<option value="">Select a country</option>';
-
-            const filteredCountries = countries.filter(country => {
-                const matchesContinent = !continent || country.continent === continent;
-                const matchesSearch = !searchTerm ||
-                    country.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                    country.emoji.includes(searchTerm) ||
-                    country.code.toLowerCase().includes(searchTerm.toLowerCase());
-                return matchesContinent && matchesSearch;
-            });
-
-            // Sort by name
-            filteredCountries.sort((a, b) => a.name.localeCompare(b.name));
-
-            filteredCountries.forEach(country => {
-                const option = document.createElement('option');
-                option.value = country.name;
-                option.textContent = `${country.emoji} ${country.name}`;
-                option.setAttribute('data-continent', country.continent);
-                option.setAttribute('data-code', country.code);
-                countrySelect.appendChild(option);
-            });
-
-            // Show count
-            const countElement = document.getElementById('countryCount');
-            if (countElement) {
-                countElement.textContent = `(${filteredCountries.length} countries)`;
+            // Initialize searchable selects
+            function initializeSearchableSelect(selectId, searchId, optionsId, onSelect) {
+                const select = document.getElementById(selectId);
+                const search = document.getElementById(searchId);
+                const options = document.getElementById(optionsId);
+                
+                // Create options from data
+                function populateOptions(filterText = '') {
+                    options.innerHTML = '';
+                    
+                    let optionsData = [];
+                    if (selectId === 'ContinentSelect') {
+                        optionsData = @Html.Raw(Json.Serialize(continents.Select(c => new {
+                            value = c,
+                            text = GetContinentEmoji(c) + " " + c,
+                            emoji = GetContinentEmoji(c)
+                        })));
+                    } else if (selectId === 'CountrySelect') {
+                        optionsData = countries;
+                    }
+                    
+                    const filteredOptions = optionsData.filter(option => {
+                        const optionText = option.text || option.name;
+                        return !filterText || 
+                               optionText.toLowerCase().includes(filterText.toLowerCase()) ||
+                               option.emoji?.includes(filterText) ||
+                               option.code?.toLowerCase().includes(filterText.toLowerCase());
+                    });
+                    
+                    filteredOptions.forEach(option => {
+                        const optionElement = document.createElement('div');
+                        optionElement.className = 'select-option';
+                        optionElement.setAttribute('data-value', option.value || option.name);
+                        
+                        const emoji = option.emoji || option.Emoji;
+                        const text = option.text || option.name;
+                        
+                        optionElement.innerHTML = `
+                            <div class="option-icon">${emoji || '🏳️'}</div>
+                            <div class="option-text">${text}</div>
+                        `;
+                        
+                        optionElement.addEventListener('click', function() {
+                            const value = this.getAttribute('data-value');
+                            select.value = value;
+                            
+                            // Update UI
+                            options.querySelectorAll('.select-option').forEach(opt => {
+                                opt.classList.remove('selected');
+                            });
+                            this.classList.add('selected');
+                            
+                            // Hide search and options
+                            search.classList.remove('active');
+                            options.classList.remove('active');
+                            search.value = '';
+                            
+                            // Call callback
+                            if (onSelect) {
+                                onSelect(option);
+                            }
+                        });
+                        
+                        options.appendChild(optionElement);
+                    });
+                }
+                
+                // Initial population
+                populateOptions();
+                
+                // Show search and options on select click
+                select.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    search.classList.add('active');
+                    options.classList.add('active');
+                    search.focus();
+                });
+                
+                // Filter options based on search
+                search.addEventListener('input', function() {
+                    populateOptions(this.value);
+                });
+                
+                // Close options when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!select.contains(e.target) && 
+                        !options.contains(e.target) && 
+                        !search.contains(e.target)) {
+                        search.classList.remove('active');
+                        options.classList.remove('active');
+                        search.value = '';
+                        populateOptions();
+                    }
+                });
+                
+                return { select, search, options, populateOptions };
             }
-        }
-
-        // Initial population
-        populateCountries();
-
-        // Continent change event
-        continentSelect.addEventListener('change', function() {
-            const selectedContinent = this.value;
-            countrySearch.value = ''; // Clear search
-            populateCountries(selectedContinent);
-        });
-
-        // Search functionality
-        countrySearch.addEventListener('input', function() {
-            const searchTerm = this.value;
-            const selectedContinent = continentSelect.value;
-            populateCountries(selectedContinent, searchTerm);
-        });
-
-        // When a country is selected, auto-select its continent
-        countrySelect.addEventListener('change', function() {
-            if (this.value) {
-                const selectedOption = this.options[this.selectedIndex];
-                const continent = selectedOption.getAttribute('data-continent');
-                if (continent && continentSelect.value !== continent) {
-                    continentSelect.value = continent;
+            
+            // Initialize continent select
+            const continentSelect = initializeSearchableSelect(
+                'ContinentSelect', 
+                'ContinentSearch', 
+                'ContinentOptions',
+                function(continent) {
+                    // Filter countries by selected continent
+                    countrySelect.populateOptions();
+                    filterCountriesByContinent(continent.value);
+                }
+            );
+            
+            // Initialize country select
+            const countrySelect = initializeSearchableSelect(
+                'CountrySelect', 
+                'CountrySearch', 
+                'CountryOptions',
+                function(country) {
+                    // Auto-select continent if not already selected
+                    if (country.continent && continentSelect.select.value !== country.continent) {
+                        continentSelect.select.value = country.continent;
+                    }
+                }
+            );
+            
+            // Function to filter countries by continent
+            function filterCountriesByContinent(continent) {
+                if (!continent) {
+                    countrySelect.populateOptions();
+                    return;
+                }
+                
+                const filteredCountries = countries.filter(country => 
+                    country.continent === continent
+                );
+                
+                // Update country options
+                const optionsContainer = document.getElementById('CountryOptions');
+                optionsContainer.innerHTML = '';
+                
+                filteredCountries.forEach(country => {
+                    const optionElement = document.createElement('div');
+                    optionElement.className = 'select-option';
+                    optionElement.setAttribute('data-value', country.name);
+                    optionElement.innerHTML = `
+                        <div class="option-icon">${country.emoji}</div>
+                        <div class="option-text">${country.name}</div>
+                    `;
+                    
+                    optionElement.addEventListener('click', function() {
+                        document.getElementById('CountrySelect').value = country.name;
+                        optionsContainer.querySelectorAll('.select-option').forEach(opt => {
+                            opt.classList.remove('selected');
+                        });
+                        this.classList.add('selected');
+                        document.getElementById('CountrySearch').classList.remove('active');
+                        optionsContainer.classList.remove('active');
+                        document.getElementById('CountrySearch').value = '';
+                    });
+                    
+                    optionsContainer.appendChild(optionElement);
+                });
+                
+                // Update count
+                document.getElementById('countryCount').textContent = 
+                    `${filteredCountries.length} pays disponibles`;
+            }
+            
+            // Update country filter when continent changes
+            continentSelect.select.addEventListener('change', function() {
+                filterCountriesByContinent(this.value);
+            });
+            
+            // Logo upload functionality
+            const logoUploadArea = document.getElementById('logoUploadArea');
+            const logoFileInput = document.getElementById('logoFile');
+            const logoPreview = document.getElementById('logoPreview');
+            const previewImage = document.getElementById('previewImage');
+            const fileInfo = document.getElementById('fileInfo');
+            const logoFileHidden = document.getElementById('logoFileInput');
+            
+            // Click to upload
+            logoUploadArea.addEventListener('click', function() {
+                logoFileInput.click();
+            });
+            
+            // Drag and drop
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                logoUploadArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                logoUploadArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                logoUploadArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                logoUploadArea.classList.add('drag-over');
+            }
+            
+            function unhighlight() {
+                logoUploadArea.classList.remove('drag-over');
+            }
+            
+            // Handle dropped files
+            logoUploadArea.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                
+                if (files.length > 0) {
+                    handleFile(files[0]);
                 }
             }
-        });
-
-        // Logo preview functionality
-        document.getElementById('LogoFile').addEventListener('change', function(e) {
-            const preview = document.getElementById('logoPreview');
-            const previewImage = document.getElementById('previewImage');
-
-            if (this.files && this.files[0]) {
+            
+            // Handle file selection
+            logoFileInput.addEventListener('change', function(e) {
+                if (this.files.length > 0) {
+                    handleFile(this.files[0]);
+                }
+            });
+            
+            function handleFile(file) {
+                // Validate file type
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+                if (!validTypes.includes(file.type)) {
+                    alert('Format de fichier non supporté. Formats acceptés: JPG, PNG, GIF, WebP');
+                    return;
+                }
+                
+                // Validate file size (5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Le fichier est trop volumineux. Taille maximum: 5MB');
+                    return;
+                }
+                
+                // Create a new FileList
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                logoFileInput.files = dataTransfer.files;
+                
+                // Update hidden input
+                logoFileHidden.value = file.name;
+                
+                // Show preview
                 const reader = new FileReader();
-
                 reader.onload = function(e) {
                     previewImage.src = e.target.result;
-                    preview.style.display = 'block';
+                    logoPreview.classList.add('active');
+                    
+                    // Show file info
+                    const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
+                    fileInfo.innerHTML = `
+                        <div><strong>Nom:</strong> ${file.name}</div>
+                        <div><strong>Taille:</strong> ${sizeInMB} MB</div>
+                        <div><strong>Type:</strong> ${file.type}</div>
+                    `;
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            // Form validation before submit
+            document.querySelector('form').addEventListener('submit', function(e) {
+                const countrySelect = document.getElementById('CountrySelect');
+                const continentSelect = document.getElementById('ContinentSelect');
+                const logoFile = document.getElementById('logoFile');
+                
+                if (countrySelect.value === '') {
+                    e.preventDefault();
+                    alert('Veuillez sélectionner un pays');
+                    countrySelect.focus();
+                    return false;
                 }
-
-                reader.readAsDataURL(this.files[0]);
-            }
-        });
-
-        // Validation before submit
-        document.querySelector('form').addEventListener('submit', function(e) {
-            if (countrySelect.value === '') {
-                e.preventDefault();
-                alert('Please select a country');
-                countrySelect.focus();
-            }
+                
+                if (continentSelect.value === '') {
+                    e.preventDefault();
+                    alert('Veuillez sélectionner un continent');
+                    continentSelect.focus();
+                    return false;
+                }
+                
+                if (!logoFile.files || logoFile.files.length === 0) {
+                    e.preventDefault();
+                    alert('Veuillez sélectionner un logo pour l\'équipe');
+                    logoUploadArea.focus();
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            // Initialize country count
+            document.getElementById('countryCount').textContent = 
+                `${countries.length} pays disponibles`;
         });
     </script>
 }
-
 @functions {
     private string GetContinentEmoji(string continent)
     {
@@ -208,7 +955,7 @@
             "North America" => "🌎",
             "South America" => "🌎",
             "Oceania" => "🌊",
-            _ => ""
+            _ => "🏳️"
         };
     }
 }
