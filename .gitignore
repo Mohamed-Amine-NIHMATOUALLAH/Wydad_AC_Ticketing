@@ -32,9 +32,9 @@ bld/
 *.sln.docstates
 
 # IMPORTANT: Secrets and configuration files - NEVER commit these to git
+# Keep appsettings.example.json as a template
 appsettings.json
 appsettings.Development.json
-appsettings.*.json
 appsettings.Production.json
 *.secrets
 .env
