@@ -47,7 +47,7 @@ namespace Wydad_AC_Ticketing.Pages.Admin
             Input = new InputModel
             {
                 Name = zone.Name,
-                type = zone.type,
+                type = zone.type, 
                 Capacity = zone.Capacity
             };
 

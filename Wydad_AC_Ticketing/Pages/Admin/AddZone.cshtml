@@ -5,538 +5,525 @@
     Layout = "_AdminLayout";
 }
 
-@section Styles {
-    <style>
-        :root {
-            --admin-primary: #63212c;
-            --admin-primary-hover: #4a1820;
-            --admin-secondary: #e2e8f0;
-            --admin-secondary-hover: #cbd5e1;
-            --admin-text: #1e293b;
-            --admin-text-light: #64748b;
-            --admin-border: #cbd5e1;
-            --admin-success: #10b981;
-            --admin-danger: #ef4444;
-            --admin-warning: #f59e0b;
-            --admin-background: #f8fafc;
-            --admin-card-bg: #ffffff;
-            --zone-pelouse: #22c55e;
-            --zone-tribune: #3b82f6;
-            --zone-vip: #8b5cf6;
-            --zone-vvip: #f59e0b;
-        }
-
-        .admin-form-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 30px 20px;
-            background: var(--admin-background);
-            min-height: 100vh;
-        }
-
-        .form-header {
-            margin-bottom: 40px;
-            width: 100%;
-            text-align: center;
-        }
-
-        .form-title {
-            font-size: 32px;
-            font-weight: 700;
-            color: var(--admin-text);
-            margin-bottom: 12px;
-            position: relative;
-            display: inline-block;
-        }
-
-            .form-title::after {
-                content: '';
-                position: absolute;
-                bottom: -10px;
-                left: 50%;
-                transform: translateX(-50%);
-                width: 60px;
-                height: 4px;
-                background: var(--admin-primary);
-                border-radius: 2px;
-            }
-
-        .form-subtitle {
-            color: var(--admin-text-light);
-            font-size: 16px;
-            line-height: 1.6;
-            max-width: 600px;
-            margin: 20px auto 0;
-        }
-
-        /* Alerts */
-        .alert-container {
-            margin-bottom: 30px;
-        }
-
-        .alert {
-            border-radius: 12px;
-            padding: 18px 24px;
-            margin-bottom: 20px;
-            border: none;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            animation: slideIn 0.3s ease;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-
-
-        .alert-danger {
-            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
-            color: #7f1d1d;
-            border-left: 5px solid var(--admin-danger);
-        }
-
-        /* Form Container */
-        .form-container {
-            background: var(--admin-card-bg);
-            border-radius: 16px;
-            padding: 40px;
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-            border: 1px solid var(--admin-border);
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .form-section {
-            margin-bottom: 40px;
-        }
-
-        .form-section-title {
-            font-size: 20px;
-            font-weight: 600;
-            color: var(--admin-text);
-            margin-bottom: 25px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid var(--admin-border);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-            .form-section-title i {
-                color: var(--admin-primary);
-                font-size: 22px;
-            }
-
-        /* Zone Type Selector */
-        .zone-type-selector {
-            margin-bottom: 35px;
-        }
-
-        .zone-type-title {
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--admin-text);
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .zone-type-options {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 15px;
-        }
-
-        .zone-type-option {
-            padding: 20px;
-            border: 2px solid var(--admin-border);
-            border-radius: 12px;
-            background: white;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 12px;
-        }
-
-            .zone-type-option:hover {
-                transform: translateY(-3px);
-                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-            }
-
-            .zone-type-option.selected {
-                border-color: var(--admin-primary);
-                background: rgba(99, 33, 44, 0.05);
-                box-shadow: 0 6px 20px rgba(99, 33, 44, 0.15);
-            }
-
-            .zone-type-option.pelouse.selected {
-                border-color: var(--zone-pelouse);
-                background: rgba(34, 197, 94, 0.05);
-            }
-
-            .zone-type-option.tribune.selected {
-                border-color: var(--zone-tribune);
-                background: rgba(59, 130, 246, 0.05);
-            }
-
-            .zone-type-option.vip.selected {
-                border-color: var(--zone-vip);
-                background: rgba(139, 92, 246, 0.05);
-            }
-
-            .zone-type-option.vvip.selected {
-                border-color: var(--zone-vvip);
-                background: rgba(245, 158, 11, 0.05);
-            }
-
-        .zone-type-icon {
-            font-size: 32px;
-            margin-bottom: 8px;
-            width: 60px;
-            height: 60px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            background: white;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        .zone-type-option.pelouse .zone-type-icon {
-            color: var(--zone-pelouse);
-            background: rgba(34, 197, 94, 0.1);
-        }
-
-        .zone-type-option.tribune .zone-type-icon {
-            color: var(--zone-tribune);
-            background: rgba(59, 130, 246, 0.1);
-        }
-
-        .zone-type-option.vip .zone-type-icon {
-            color: var(--zone-vip);
-            background: rgba(139, 92, 246, 0.1);
-        }
-
-        .zone-type-option.vvip .zone-type-icon {
-            color: var(--zone-vvip);
-            background: rgba(245, 158, 11, 0.1);
-        }
-
-        .zone-type-name {
-            font-weight: 600;
-            font-size: 15px;
-            margin-bottom: 4px;
-        }
-
-        .zone-type-description {
-            font-size: 13px;
-            color: var(--admin-text-light);
-            line-height: 1.4;
-        }
-
-        /* Form Grid */
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 25px;
-            margin-bottom: 30px;
-        }
-
-        .form-group {
-            margin-bottom: 25px;
-        }
-
-        .form-label {
-            display: block;
-            margin-bottom: 10px;
-            font-weight: 600;
-            color: var(--admin-text);
-            font-size: 15px;
-        }
-
-        .required-field::after {
-            content: ' *';
-            color: var(--admin-danger);
-            font-weight: bold;
-        }
-
-        .form-control {
-            width: 90%;
-            padding: 14px 20px;
-            border: 2px solid var(--admin-border);
-            border-radius: 10px;
-            font-size: 15px;
-            transition: all 0.3s ease;
-            background: white;
-        }
-
-            .form-control:focus {
-                border-color: var(--admin-primary);
-                box-shadow: 0 0 0 3px rgba(99, 33, 44, 0.1);
-                outline: none;
-            }
-
-            .form-control[type="number"] {
-                font-family: monospace;
-                font-weight: 600;
-                color: var(--admin-text);
-            }
-
-        /* Capacity Indicator */
-        .capacity-indicator {
-            margin-top: 15px;
-        }
-
-        .capacity-label {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 8px;
-        }
-
-        .capacity-value {
-            font-weight: 600;
-            color: var(--admin-primary);
-        }
-
-        .capacity-slider {
-            width: 100%;
-            height: 8px;
-            border-radius: 4px;
-            background: var(--admin-border);
-            outline: none;
-            -webkit-appearance: none;
-            appearance: none;
-        }
-
-            .capacity-slider::-webkit-slider-thumb {
-                -webkit-appearance: none;
-                appearance: none;
-                width: 24px;
-                height: 24px;
-                border-radius: 50%;
-                background: var(--admin-primary);
-                cursor: pointer;
-                border: 3px solid white;
-                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-            }
-
-            .capacity-slider::-moz-range-thumb {
-                width: 24px;
-                height: 24px;
-                border-radius: 50%;
-                background: var(--admin-primary);
-                cursor: pointer;
-                border: 3px solid white;
-                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-            }
-
-        .capacity-hint {
-            font-size: 13px;
-            color: var(--admin-text-light);
-            margin-top: 8px;
-            display: flex;
-            justify-content: space-between;
-        }
-
-        /* Zone Preview */
-        .zone-preview-section {
-            background: #9b9b9b;
-            border-radius: 16px;
-            padding: 30px;
-            margin-bottom: 40px;
-            color: white;
-            box-shadow: 0 10px 30px rgba(226, 224, 224, 0.401);
-            display: none;
-        }
-
-            .zone-preview-section.active {
-                display: block;
-                animation: fadeIn 0.5s ease;
-            }
-
-  
-
-        .zone-preview-title {
-            font-weight: 600;
-            font-size: 18px;
-            margin-bottom: 25px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .zone-preview-content {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 25px;
-        }
-
-        .preview-item {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 12px;
-            padding: 20px;
-            color: var(--admin-text);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-        }
-
-        .preview-label {
-            font-size: 13px;
-            color: var(--admin-text-light);
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .preview-value {
-            font-size: 18px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .zone-type-badge {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-left: 8px;
-        }
-
-        .badge-pelouse {
-            background: rgba(34, 197, 94, 0.2);
-            color: var(--zone-pelouse);
-            border: 1px solid var(--zone-pelouse);
-        }
-
-        .badge-tribune {
-            background: rgba(59, 130, 246, 0.2);
-            color: var(--zone-tribune);
-            border: 1px solid var(--zone-tribune);
-        }
-
-        .badge-vip {
-            background: rgba(139, 92, 246, 0.2);
-            color: var(--zone-vip);
-            border: 1px solid var(--zone-vip);
-        }
-
-        .badge-vvip {
-            background: rgba(245, 158, 11, 0.2);
-            color: var(--zone-vvip);
-            border: 1px solid var(--zone-vvip);
-        }
-
-        .capacity-visual {
-            height: 40px;
-            background: linear-gradient(90deg, var(--admin-primary) 0%, var(--admin-primary) var(--capacity-percent, 0%), rgba(255, 255, 255, 0.2) var(--capacity-percent, 0%) );
-            border-radius: 8px;
-            margin-top: 10px;
-            position: relative;
-            overflow: hidden;
-        }
-
-            .capacity-visual::after {
-                content: '';
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background: repeating-linear-gradient( 90deg, transparent, transparent 5px, rgba(255, 255, 255, 0.1) 5px, rgba(255, 255, 255, 0.1) 10px );
-            }
-
-        .capacity-visual-label {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-weight: 700;
-            color: white;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-            font-size: 14px;
-        }
-
-        .validation-help {
-            font-size: 13px;
-            color: var(--admin-text-light);
-            margin-top: 8px;
-            line-height: 1.5;
-        }
-
-        .text-danger {
-            font-size: 13px;
-            margin-top: 8px;
-            display: block;
-            color: var(--admin-danger);
-        }
-
-        /* Form Actions */
-        .form-actions {
-            display: flex;
-            gap: 20px;
-            padding-top: 30px;
-            border-top: 2px solid var(--admin-border);
-            margin-top: 40px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            padding: 14px 28px;
-            font-size: 16px;
-            font-weight: 600;
-            border-radius: 10px;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            border: none;
-            cursor: pointer;
-            min-width: 160px;
-            justify-content: center;
-        }
-
-        .btn-primary {
-            background: var(--admin-primary);
-            color: white;
-            box-shadow: 0 4px 15px rgba(99, 33, 44, 0.3);
-        }
-
-            .btn-primary:hover {
-                background: var(--admin-primary-hover);
-                transform: translateY(-3px);
-                box-shadow: 0 6px 20px rgba(99, 33, 44, 0.4);
-            }
-
-        .btn-secondary {
-            background: var(--admin-secondary);
-            color: var(--admin-text);
-        }
-
-            .btn-secondary:hover {
-                background: var(--admin-secondary-hover);
-                transform: translateY(-3px);
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            }
-
-
-    </style>
-}
+<!-- Tout le CSS style en ligne ou dans <head> -->
+<style>
+    :root {
+        --admin-primary: #63212c;
+        --admin-primary-hover: #4a1820;
+        --admin-secondary: #e2e8f0;
+        --admin-secondary-hover: #cbd5e1;
+        --admin-text: #1e293b;
+        --admin-text-light: #64748b;
+        --admin-border: #cbd5e1;
+        --admin-success: #10b981;
+        --admin-danger: #ef4444;
+        --admin-warning: #f59e0b;
+        --admin-background: #f8fafc;
+        --admin-card-bg: #ffffff;
+        --zone-pelouse: #22c55e;
+        --zone-tribune: #3b82f6;
+        --zone-vip: #8b5cf6;
+        --zone-vvip: #f59e0b;
+    }
+
+    .admin-form-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px;
+        background: var(--admin-background);
+        min-height: 100vh;
+    }
+
+    .form-header {
+        margin-bottom: 40px;
+        width: 100%;
+        text-align: center;
+    }
+
+    .form-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--admin-text);
+        margin-bottom: 12px;
+        position: relative;
+        display: inline-block;
+    }
+
+    .form-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 4px;
+        background: var(--admin-primary);
+        border-radius: 2px;
+    }
+
+    .form-subtitle {
+        color: var(--admin-text-light);
+        font-size: 16px;
+        line-height: 1.6;
+        max-width: 600px;
+        margin: 20px auto 0;
+    }
+
+    .alert-container {
+        margin-bottom: 30px;
+    }
+
+    .alert {
+        border-radius: 12px;
+        padding: 18px 24px;
+        margin-bottom: 20px;
+        border: none;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        animation: slideIn 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .alert-danger {
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        color: #7f1d1d;
+        border-left: 5px solid var(--admin-danger);
+    }
+
+    .form-container {
+        background: var(--admin-card-bg);
+        border-radius: 16px;
+        padding: 40px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--admin-border);
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .form-section {
+        margin-bottom: 40px;
+    }
+
+    .form-section-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--admin-text);
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid var(--admin-border);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .form-section-title i {
+        color: var(--admin-primary);
+        font-size: 22px;
+    }
+
+    .zone-type-selector {
+        margin-bottom: 35px;
+    }
+
+    .zone-type-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--admin-text);
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .zone-type-options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 15px;
+    }
+
+    .zone-type-option {
+        padding: 20px;
+        border: 2px solid var(--admin-border);
+        border-radius: 12px;
+        background: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .zone-type-option:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .zone-type-option.selected {
+        border-color: var(--admin-primary);
+        background: rgba(99, 33, 44, 0.05);
+        box-shadow: 0 6px 20px rgba(99, 33, 44, 0.15);
+    }
+
+    .zone-type-option.pelouse.selected {
+        border-color: var(--zone-pelouse);
+        background: rgba(34, 197, 94, 0.05);
+    }
+
+    .zone-type-option.tribune.selected {
+        border-color: var(--zone-tribune);
+        background: rgba(59, 130, 246, 0.05);
+    }
+
+    .zone-type-option.vip.selected {
+        border-color: var(--zone-vip);
+        background: rgba(139, 92, 246, 0.05);
+    }
+
+    .zone-type-option.vvip.selected {
+        border-color: var(--zone-vvip);
+        background: rgba(245, 158, 11, 0.05);
+    }
+
+    .zone-type-icon {
+        font-size: 32px;
+        margin-bottom: 8px;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: white;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .zone-type-option.pelouse .zone-type-icon {
+        color: var(--zone-pelouse);
+        background: rgba(34, 197, 94, 0.1);
+    }
+
+    .zone-type-option.tribune .zone-type-icon {
+        color: var(--zone-tribune);
+        background: rgba(59, 130, 246, 0.1);
+    }
+
+    .zone-type-option.vip .zone-type-icon {
+        color: var(--zone-vip);
+        background: rgba(139, 92, 246, 0.1);
+    }
+
+    .zone-type-option.vvip .zone-type-icon {
+        color: var(--zone-vvip);
+        background: rgba(245, 158, 11, 0.1);
+    }
+
+    .zone-type-name {
+        font-weight: 600;
+        font-size: 15px;
+        margin-bottom: 4px;
+    }
+
+    .zone-type-description {
+        font-size: 13px;
+        color: var(--admin-text-light);
+        line-height: 1.4;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: var(--admin-text);
+        font-size: 15px;
+    }
+
+    .required-field::after {
+        content: ' *';
+        color: var(--admin-danger);
+        font-weight: bold;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 14px 20px;
+        border: 2px solid var(--admin-border);
+        border-radius: 10px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        background: white;
+        box-sizing: border-box;
+    }
+
+    .form-control:focus {
+        border-color: var(--admin-primary);
+        box-shadow: 0 0 0 3px rgba(99, 33, 44, 0.1);
+        outline: none;
+    }
+
+    .form-control[type="number"] {
+        font-family: monospace;
+        font-weight: 600;
+        color: var(--admin-text);
+    }
+
+    .capacity-indicator {
+        margin-top: 15px;
+    }
+
+    .capacity-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+    .capacity-value {
+        font-weight: 600;
+        color: var(--admin-primary);
+    }
+
+    .capacity-slider {
+        width: 100%;
+        height: 8px;
+        border-radius: 4px;
+        background: var(--admin-border);
+        outline: none;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    .capacity-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--admin-primary);
+        cursor: pointer;
+        border: 3px solid white;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .capacity-slider::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--admin-primary);
+        cursor: pointer;
+        border: 3px solid white;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .capacity-hint {
+        font-size: 13px;
+        color: var(--admin-text-light);
+        margin-top: 8px;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .zone-preview-section {
+        background: #9b9b9b;
+        border-radius: 16px;
+        padding: 30px;
+        margin-bottom: 40px;
+        color: white;
+        box-shadow: 0 10px 30px rgba(226, 224, 224, 0.401);
+        display: none;
+    }
+
+    .zone-preview-section.active {
+        display: block;
+        animation: fadeIn 0.5s ease;
+    }
+
+    .zone-preview-title {
+        font-weight: 600;
+        font-size: 18px;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .zone-preview-content {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 25px;
+    }
+
+    .preview-item {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 12px;
+        padding: 20px;
+        color: var(--admin-text);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .preview-label {
+        font-size: 13px;
+        color: var(--admin-text-light);
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .preview-value {
+        font-size: 18px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .zone-type-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-left: 8px;
+    }
+
+    .badge-pelouse {
+        background: rgba(34, 197, 94, 0.2);
+        color: var(--zone-pelouse);
+        border: 1px solid var(--zone-pelouse);
+    }
+
+    .badge-tribune {
+        background: rgba(59, 130, 246, 0.2);
+        color: var(--zone-tribune);
+        border: 1px solid var(--zone-tribune);
+    }
+
+    .badge-vip {
+        background: rgba(139, 92, 246, 0.2);
+        color: var(--zone-vip);
+        border: 1px solid var(--zone-vip);
+    }
+
+    .badge-vvip {
+        background: rgba(245, 158, 11, 0.2);
+        color: var(--zone-vvip);
+        border: 1px solid var(--zone-vvip);
+    }
+
+    .capacity-visual {
+        height: 40px;
+        background: linear-gradient(90deg, var(--admin-primary) 0%, var(--admin-primary) var(--capacity-percent, 0%), rgba(255, 255, 255, 0.2) var(--capacity-percent, 0%));
+        border-radius: 8px;
+        margin-top: 10px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .capacity-visual::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: repeating-linear-gradient(90deg, transparent, transparent 5px, rgba(255, 255, 255, 0.1) 5px, rgba(255, 255, 255, 0.1) 10px);
+    }
+
+    .capacity-visual-label {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-weight: 700;
+        color: white;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        font-size: 14px;
+        z-index: 1;
+    }
+
+    .validation-help {
+        font-size: 13px;
+        color: var(--admin-text-light);
+        margin-top: 8px;
+        line-height: 1.5;
+    }
+
+    .text-danger {
+        font-size: 13px;
+        margin-top: 8px;
+        display: block;
+        color: var(--admin-danger);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 20px;
+        padding-top: 30px;
+        border-top: 2px solid var(--admin-border);
+        margin-top: 40px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 14px 28px;
+        font-size: 16px;
+        font-weight: 600;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        border: none;
+        cursor: pointer;
+        min-width: 160px;
+        justify-content: center;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: var(--admin-primary);
+        color: white;
+        box-shadow: 0 4px 15px rgba(99, 33, 44, 0.3);
+    }
+
+    .btn-primary:hover {
+        background: var(--admin-primary-hover);
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(99, 33, 44, 0.4);
+    }
+
+    .btn-secondary {
+        background: var(--admin-secondary);
+        color: var(--admin-text);
+    }
+
+    .btn-secondary:hover {
+        background: var(--admin-secondary-hover);
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+</style>
 
 <div class="admin-form-container">
-    <!-- Header -->
     <div class="form-header">
         <h1 class="form-title">Ajouter une Zone de Stade</h1>
         <p class="form-subtitle">Créez une nouvelle zone avec ses caractéristiques spécifiques</p>
     </div>
 
-    <!-- Alerts -->
     <div class="alert-container">
         @if (!ViewData.ModelState.IsValid)
         {
@@ -555,7 +542,6 @@
         }
     </div>
 
-    <!-- Zone Preview -->
     <div class="zone-preview-section" id="zonePreview">
         <h4 class="zone-preview-title">
             <i class="fas fa-eye"></i>
@@ -592,9 +578,9 @@
         </div>
     </div>
 
-    <!-- Form -->
     <form method="post" class="form-container">
-        <!-- Zone Type Selection -->
+        @Html.AntiForgeryToken()
+
         <div class="form-section">
             <h3 class="form-section-title">
                 <i class="fas fa-tag"></i>
@@ -649,13 +635,12 @@
                     </div>
                 </div>
 
-                <input type="hidden" asp-for="Input.ZoneType" id="zoneTypeInput" value="Pelouse" />
+                <input type="hidden" asp-for="Input.ZoneType" id="zoneTypeInput" />
                 <span asp-validation-for="Input.ZoneType" class="text-danger"></span>
                 <div class="validation-help">Sélectionnez le type de zone qui correspond le mieux</div>
             </div>
         </div>
 
-        <!-- Zone Details -->
         <div class="form-section">
             <h3 class="form-section-title">
                 <i class="fas fa-info-circle"></i>
@@ -663,7 +648,6 @@
             </h3>
 
             <div class="form-grid">
-                <!-- Zone Name -->
                 <div class="form-group">
                     <label asp-for="Input.ZoneName" class="form-label required-field">Nom de la Zone</label>
                     <input asp-for="Input.ZoneName" class="form-control"
@@ -673,12 +657,11 @@
                     <div class="validation-help">Nom unique pour identifier cette zone</div>
                 </div>
 
-                <!-- Capacity -->
                 <div class="form-group">
                     <label asp-for="Input.Capacity" class="form-label required-field">Capacité</label>
                     <input type="number" asp-for="Input.Capacity" class="form-control"
                            min="1" max="50000" step="1"
-                           id="capacityInput" value="100" />
+                           id="capacityInput" />
                     <span asp-validation-for="Input.Capacity" class="text-danger"></span>
 
                     <div class="capacity-indicator">
@@ -702,7 +685,6 @@
             </div>
         </div>
 
-        <!-- Form Actions -->
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">
                 <i class="fas fa-plus-circle"></i>
@@ -716,168 +698,135 @@
     </form>
 </div>
 
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('=== Script de formulaire chargé ===');
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // DOM Elements
-            const zoneTypeOptions = document.querySelectorAll('.zone-type-option');
-            const zoneTypeInput = document.getElementById('zoneTypeInput');
-            const zoneNameInput = document.getElementById('zoneNameInput');
-            const capacityInput = document.getElementById('capacityInput');
-            const capacitySlider = document.getElementById('capacitySlider');
-            const capacityValue = document.getElementById('capacityValue');
-            const zonePreview = document.getElementById('zonePreview');
-            const zoneNamePreview = document.getElementById('zoneNamePreview');
-            const zoneTypePreview = document.getElementById('zoneTypePreview');
-            const zoneTypeBadge = document.getElementById('zoneTypeBadge');
-            const capacityPreview = document.getElementById('capacityPreview');
-            const capacityVisual = document.getElementById('capacityVisual');
-            const capacityLabel = document.getElementById('capacityLabel');
+        const zoneTypeOptions = document.querySelectorAll('.zone-type-option');
+        const zoneTypeInput = document.getElementById('zoneTypeInput');
+        const zoneNameInput = document.getElementById('zoneNameInput');
+        const capacityInput = document.getElementById('capacityInput');
+        const capacitySlider = document.getElementById('capacitySlider');
+        const capacityValue = document.getElementById('capacityValue');
+        const zonePreview = document.getElementById('zonePreview');
+        const zoneNamePreview = document.getElementById('zoneNamePreview');
+        const zoneTypePreview = document.getElementById('zoneTypePreview');
+        const zoneTypeBadge = document.getElementById('zoneTypeBadge');
+        const capacityPreview = document.getElementById('capacityPreview');
+        const capacityVisual = document.getElementById('capacityVisual');
+        const capacityLabel = document.getElementById('capacityLabel');
 
-            // Zone type selection
-            zoneTypeOptions.forEach(option => {
-                option.addEventListener('click', function() {
-                    const type = this.getAttribute('data-type');
+        let selectedType = 'Pelouse';
 
-                    // Update selection
-                    zoneTypeOptions.forEach(opt => {
-                        opt.classList.remove('selected');
-                    });
-                    this.classList.add('selected');
+        zoneTypeOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                const type = this.getAttribute('data-type');
+                console.log('Type sélectionné:', type);
 
-                    // Update hidden input
-                    zoneTypeInput.value = type;
-
-                    // Update preview
-                    updateZonePreview();
+                zoneTypeOptions.forEach(opt => {
+                    opt.classList.remove('selected');
                 });
-            });
+                this.classList.add('selected');
 
-            // Initialize with Pelouse selected
-            document.querySelector('.zone-type-option[data-type="Pelouse"]').click();
-
-            // Capacity slider and input synchronization
-            capacityInput.addEventListener('input', function() {
-                const value = parseInt(this.value) || 1;
-                const clampedValue = Math.min(Math.max(value, 1), 50000);
-
-                if (value !== clampedValue) {
-                    this.value = clampedValue;
-                }
-
-                capacitySlider.value = clampedValue;
-                capacityValue.textContent = clampedValue.toLocaleString();
+                selectedType = type;
+                zoneTypeInput.value = type;
+                console.log('Input hidden mis à jour:', zoneTypeInput.value);
 
                 updateZonePreview();
-            });
-
-            capacitySlider.addEventListener('input', function() {
-                const value = parseInt(this.value);
-                capacityInput.value = value;
-                capacityValue.textContent = value.toLocaleString();
-
-                updateZonePreview();
-            });
-
-            // Zone name input
-            zoneNameInput.addEventListener('input', updateZonePreview);
-
-            // Update zone preview
-            function updateZonePreview() {
-                const zoneName = zoneNameInput.value.trim() || '--';
-                const zoneType = zoneTypeInput.value;
-                const capacity = parseInt(capacityInput.value) || 100;
-
-                // Update preview elements
-                zoneNamePreview.textContent = zoneName;
-                zoneTypePreview.textContent = zoneType;
-                capacityPreview.textContent = capacity.toLocaleString();
-
-                // Update zone type badge
-                zoneTypeBadge.className = 'zone-type-badge';
-                switch(zoneType) {
-                    case 'Pelouse':
-                        zoneTypeBadge.classList.add('badge-pelouse');
-                        zoneTypeBadge.textContent = 'Pelouse';
-                        break;
-                    case 'Tribune':
-                        zoneTypeBadge.classList.add('badge-tribune');
-                        zoneTypeBadge.textContent = 'Tribune';
-                        break;
-                    case 'VIP':
-                        zoneTypeBadge.classList.add('badge-vip');
-                        zoneTypeBadge.textContent = 'VIP';
-                        break;
-                    case 'VVIP':
-                        zoneTypeBadge.classList.add('badge-vvip');
-                        zoneTypeBadge.textContent = 'VVIP';
-                        break;
-                }
-
-                // Update capacity visual
-                const maxCapacity = 50000;
-                const capacityPercent = Math.min((capacity / maxCapacity) * 100, 100);
-                capacityVisual.style.setProperty('--capacity-percent', `${capacityPercent}%`);
-                capacityLabel.textContent = `${Math.round(capacityPercent)}%`;
-
-                // Show/hide preview
-                if (zoneName !== '--' || capacity > 0) {
-                    zonePreview.classList.add('active');
-                } else {
-                    zonePreview.classList.remove('active');
-                }
-            }
-
-            // Form validation
-            const form = document.querySelector('form');
-            form.addEventListener('submit', function(e) {
-                const zoneName = zoneNameInput.value.trim();
-                const capacity = parseInt(capacityInput.value);
-
-                if (!zoneName) {
-                    e.preventDefault();
-                    alert('Veuillez saisir un nom pour la zone');
-                    zoneNameInput.focus();
-                    return false;
-                }
-
-                if (!capacity || capacity < 1) {
-                    e.preventDefault();
-                    alert('La capacité doit être d\'au moins 1 place');
-                    capacityInput.focus();
-                    return false;
-                }
-
-                if (capacity > 50000) {
-                    e.preventDefault();
-                    alert('La capacité maximale est de 50,000 places');
-                    capacityInput.focus();
-                    return false;
-                }
-
-                return true;
-            });
-
-            // Initialize preview
-            updateZonePreview();
-
-            // Add tooltip for capacity ranges
-            const capacityRanges = {
-                'Pelouse': 'Typiquement 5,000 - 20,000 places',
-                'Tribune': 'Typiquement 500 - 5,000 places',
-                'VIP': 'Typiquement 50 - 500 places',
-                'VVIP': 'Typiquement 10 - 100 places'
-            };
-
-            zoneTypeOptions.forEach(option => {
-                const type = option.getAttribute('data-type');
-                const hint = capacityRanges[type];
-                if (hint) {
-                    option.title = hint;
-                }
             });
         });
-    </script>
-}
+
+        document.querySelector('.zone-type-option[data-type="Pelouse"]').click();
+
+        function syncCapacity() {
+            const inputValue = parseInt(capacityInput.value) || 1;
+            const clampedValue = Math.min(Math.max(inputValue, 1), 50000);
+
+            capacityInput.value = clampedValue;
+            capacitySlider.value = clampedValue;
+            capacityValue.textContent = clampedValue.toLocaleString();
+            updateZonePreview();
+        }
+
+        capacityInput.addEventListener('input', syncCapacity);
+        capacityInput.addEventListener('change', syncCapacity);
+        capacitySlider.addEventListener('input', function() {
+            capacityInput.value = this.value;
+            syncCapacity();
+        });
+
+        zoneNameInput.addEventListener('input', updateZonePreview);
+
+        function updateZonePreview() {
+            const zoneName = zoneNameInput.value.trim() || '--';
+            const zoneType = zoneTypeInput.value;
+            const capacity = parseInt(capacityInput.value) || 100;
+
+            zoneNamePreview.textContent = zoneName;
+            zoneTypePreview.textContent = zoneType;
+            capacityPreview.textContent = capacity.toLocaleString();
+
+            zoneTypeBadge.className = 'zone-type-badge';
+            switch(zoneType) {
+                case 'Pelouse':
+                    zoneTypeBadge.classList.add('badge-pelouse');
+                    zoneTypeBadge.textContent = 'Pelouse';
+                    break;
+                case 'Tribune':
+                    zoneTypeBadge.classList.add('badge-tribune');
+                    zoneTypeBadge.textContent = 'Tribune';
+                    break;
+                case 'VIP':
+                    zoneTypeBadge.classList.add('badge-vip');
+                    zoneTypeBadge.textContent = 'VIP';
+                    break;
+                case 'VVIP':
+                    zoneTypeBadge.classList.add('badge-vvip');
+                    zoneTypeBadge.textContent = 'VVIP';
+                    break;
+            }
+
+            const maxCapacity = 50000;
+            const capacityPercent = Math.min((capacity / maxCapacity) * 100, 100);
+            capacityVisual.style.setProperty('--capacity-percent', `${capacityPercent}%`);
+            capacityLabel.textContent = `${Math.round(capacityPercent)}%`;
+
+            if (zoneName !== '--' || capacity > 0) {
+                zonePreview.classList.add('active');
+            } else {
+                zonePreview.classList.remove('active');
+            }
+        }
+
+        updateZonePreview();
+
+        const capacityRanges = {
+            'Pelouse': 'Typiquement 5,000 - 20,000 places',
+            'Tribune': 'Typiquement 500 - 5,000 places',
+            'VIP': 'Typiquement 50 - 500 places',
+            'VVIP': 'Typiquement 10 - 100 places'
+        };
+
+        zoneTypeOptions.forEach(option => {
+            const type = option.getAttribute('data-type');
+            const hint = capacityRanges[type];
+            if (hint) {
+                option.title = hint;
+            }
+        });
+
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function(e) {
+            console.log('=== SOUMISSION DU FORMULAIRE ===');
+            console.log('ZoneName:', zoneNameInput.value);
+            console.log('Capacity:', capacityInput.value);
+            console.log('ZoneType:', zoneTypeInput.value);
+
+            if (!zoneTypeInput.value) {
+                console.warn('ATTENTION: ZoneType est vide!');
+                zoneTypeInput.value = selectedType;
+                console.log('ZoneType mis à jour:', zoneTypeInput.value);
+            }
+        });
+    });
+</script>

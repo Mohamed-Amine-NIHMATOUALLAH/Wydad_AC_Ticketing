@@ -12,31 +12,57 @@ namespace Wydad_AC_Ticketing.DATA
         {
             _db = new DBConnection(config);
             _logger = logger;
+            Console.WriteLine("=== ZoneStadeDAO initialisé ===");
         }
+
         public bool AddZoneStade(ZoneStade z)
         {
             try
             {
+                Console.WriteLine("=== AddZoneStade ===");
+                Console.WriteLine($"Name: '{z.Name}', type: '{z.type}', Capacity: {z.Capacity}");
+                Console.WriteLine($"_db est null? {_db == null}");
+
                 using (SqlConnection con = _db.GetConnection())
                 {
+                    Console.WriteLine("Tentative d'ouverture de connexion...");
                     con.Open();
+                    Console.WriteLine("Connexion ouverte avec succès");
+
                     SqlCommand cmd = new SqlCommand(
-                        "INSERT INTO ZoneStade (Name, type, Capacity) VALUES (@n, @t, @c); SELECT SCOPE_IDENTITY();", con);
-                    cmd.Parameters.AddWithValue("@n", z.Name);
-                    cmd.Parameters.AddWithValue("@t", z.type);
+                        "INSERT INTO ZoneStade (Name, Type, Capacity) VALUES (@n, @t, @c); SELECT SCOPE_IDENTITY();", con);
+                    cmd.Parameters.AddWithValue("@n", z.Name ?? "");
+                    cmd.Parameters.AddWithValue("@t", z.type ?? "");
                     cmd.Parameters.AddWithValue("@c", z.Capacity);
+
+                    Console.WriteLine($"Paramètres: @n='{z.Name}', @t='{z.type}', @c={z.Capacity}");
+                    Console.WriteLine("Exécution de la commande SQL...");
+
                     var result = cmd.ExecuteScalar();
+                    Console.WriteLine($"Résultat ExecuteScalar: {result}");
+
                     if (result != null && result != DBNull.Value)
                     {
                         z.Id = Convert.ToInt32(result);
                         _logger?.LogInformation($"ZoneStade ajoutée avec succès: {z.Name} (ID: {z.Id})");
+                        Console.WriteLine($"ID généré: {z.Id}");
                         return true;
                     }
+
+                    Console.WriteLine("result est null ou DBNull");
                     return false;
                 }
             }
             catch (Exception ex)
             {
+                Console.WriteLine("=== ERREUR AddZoneStade ===");
+                Console.WriteLine($"Type: {ex.GetType().Name}");
+                Console.WriteLine($"Message: {ex.Message}");
+                Console.WriteLine($"StackTrace: {ex.StackTrace}");
+                if (ex.InnerException != null)
+                {
+                    Console.WriteLine($"InnerException: {ex.InnerException.Message}");
+                }
                 _logger?.LogError(ex, "Erreur lors de l'ajout de la ZoneStade");
                 return false;
             }
@@ -46,6 +72,7 @@ namespace Wydad_AC_Ticketing.DATA
         {
             try
             {
+                Console.WriteLine($"=== nameExists: '{name}' ===");
                 using (SqlConnection con = _db.GetConnection())
                 {
                     con.Open();
@@ -53,11 +80,14 @@ namespace Wydad_AC_Ticketing.DATA
                         "SELECT COUNT(*) FROM ZoneStade WHERE Name = @n", con);
                     cmd.Parameters.AddWithValue("@n", name);
                     int count = (int)cmd.ExecuteScalar();
+                    Console.WriteLine($"Nombre trouvé: {count}");
                     return count > 0;
                 }
             }
             catch (Exception ex)
             {
+                Console.WriteLine($"=== ERREUR nameExists ===");
+                Console.WriteLine($"Message: {ex.Message}");
                 _logger?.LogError(ex, "Erreur lors de la vérification de l'existence du nom de la ZoneStade");
                 return false;
             }
@@ -71,7 +101,7 @@ namespace Wydad_AC_Ticketing.DATA
                 using (SqlConnection con = _db.GetConnection())
                 {
                     con.Open();
-                    SqlCommand cmd = new SqlCommand("SELECT Id, Name, type, Capacity FROM ZoneStade", con);
+                    SqlCommand cmd = new SqlCommand("SELECT Id, Name, Type, Capacity FROM ZoneStade", con);
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -103,7 +133,7 @@ namespace Wydad_AC_Ticketing.DATA
                 using (SqlConnection con = _db.GetConnection())
                 {
                     con.Open();
-                    SqlCommand cmd = new SqlCommand("SELECT Id, Name, type, Capacity FROM ZoneStade WHERE Id = @id", con);
+                    SqlCommand cmd = new SqlCommand("SELECT Id, Name, Type, Capacity FROM ZoneStade WHERE Id = @id", con);
                     cmd.Parameters.AddWithValue("@id", id);
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
@@ -160,7 +190,7 @@ namespace Wydad_AC_Ticketing.DATA
                 {
                     con.Open();
                     SqlCommand cmd = new SqlCommand(
-                        "UPDATE ZoneStade SET Name = @n, type = @t, Capacity = @c WHERE Id = @id", con);
+                        "UPDATE ZoneStade SET Name = @n, Type = @t, Capacity = @c WHERE Id = @id", con);
                     cmd.Parameters.AddWithValue("@n", z.Name);
                     cmd.Parameters.AddWithValue("@t", z.type);
                     cmd.Parameters.AddWithValue("@c", z.Capacity);
@@ -180,6 +210,5 @@ namespace Wydad_AC_Ticketing.DATA
                 return false;
             }
         }
-
     }
 }

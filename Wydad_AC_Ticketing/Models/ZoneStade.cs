@@ -8,6 +8,7 @@
         public int Capacity { get; set; }
 
         public ZoneStade() { }
+
         public ZoneStade(int id, string name, string type, int capacity)
         {
             Id = id;
@@ -15,6 +16,7 @@
             this.type = type;
             Capacity = capacity;
         }
+
         public ZoneStade(string name, string type, int capacity)
         {
             Name = name;
@@ -22,6 +24,4 @@
             Capacity = capacity;
         }
     }
-
-
 }
